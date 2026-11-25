@@ -11,3 +11,4 @@ export 'src/domain/payment_result.dart';
 export 'src/domain/pos_error_code.dart';
 export 'src/domain/pos_payment_exception.dart';
 export 'src/domain/terminal_status.dart';
+export 'src/pos_payment_kit.dart';

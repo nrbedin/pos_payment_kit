@@ -20,6 +20,70 @@ pick by configuration, so the Flutter app never knows which SDK runs below it.
 - Example app (`example/`, `pos_checkout_demo`) built with flutter_modular 6
   and MobX.
 
+## Usage
+
+```dart
+final kit = PosPaymentKit();
+
+await kit.initialize(gateway: GatewayType.novaPay, terminalId: 'T-01');
+
+final subscription = kit.events.listen((event) {
+  if (event is PaymentDisplayMessage) print(event.message);
+});
+
+final result = await kit.pay(PaymentRequest(
+  amountInCents: 2590,
+  method: PaymentMethod.credit,
+  installments: 2,
+  orderId: 'order-42',
+));
+
+switch (result) {
+  case PaymentApproved(:final transactionId):
+    print('Approved: $transactionId');
+  case PaymentDeclined(:final errorCode):
+    print('Declined: ${errorCode.code}');
+  case PaymentCancelled():
+  case PaymentTimedOut():
+  case PaymentFailed():
+    print('Not approved: $result');
+}
+
+await subscription.cancel();
+```
+
+Commands that fail before they get a result (not initialized, gateway busy,
+invalid response) throw a `PosPaymentException` with a normalized
+`PosErrorCode`.
+
+## Channel contract
+
+- MethodChannel: `dev.nrbedin/pos_payment_kit`
+- EventChannel: `dev.nrbedin/pos_payment_kit/events`
+
+| Method | Arguments | Returns |
+|---|---|---|
+| `initialize` | `{gateway, terminalId}` | `null` or `PlatformException(code)` |
+| `pay` | `{amountInCents, method, installments, orderId}` | `{status, transactionId?, authorizationCode?, cardBrand?, maskedPan?, errorCode?, message?}` |
+| `cancel` | `{transactionId}` | `{status, errorCode?, message?}` |
+| `getStatus` | none | `{initialized, gateway?, busy}` |
+| `dispose` | none | `null` |
+
+- `gateway`: `simPay` or `novaPay`.
+- `method`: `credit`, `debit`, `voucher` or `pix`.
+- `pay` status: `approved`, `declined`, `cancelled`, `timedOut` or `failed`.
+- `cancel` status: `cancelled` or `rejected`. `cancel` voids an approved
+  payment; it does not stop a payment in progress.
+- Event: `{type, message?, orderId?, timestamp}`, where `type` is `display`,
+  `processing`, `cardRead` or `finished` and `timestamp` is in milliseconds
+  since the epoch.
+- Error codes (`PlatformException.code` and `errorCode`): `NOT_INITIALIZED`,
+  `INVALID_ARGUMENT`, `UNKNOWN_GATEWAY`, `GATEWAY_BUSY`, `DECLINED`,
+  `INSUFFICIENT_FUNDS`, `TIMEOUT`, `TERMINAL_ERROR`, `CANCELLED_BY_CUSTOMER`,
+  `TRANSACTION_NOT_FOUND`, `ALREADY_CANCELLED`. Any other code becomes
+  `UNKNOWN` in Dart, and a response in an unexpected format becomes
+  `INVALID_RESPONSE`.
+
 ## Development
 
 The Flutter version is pinned in `.fvmrc` and used through
