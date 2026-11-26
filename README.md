@@ -56,6 +56,26 @@ Commands that fail before they get a result (not initialized, gateway busy,
 invalid response) throw a `PosPaymentException` with a normalized
 `PosErrorCode`.
 
+## Gateways
+
+| Gateway | SDK style (simulated) | Status |
+|---|---|---|
+| `simPay` | Blocking calls with numeric response codes. The adapter runs them on a background thread. | Available |
+| `novaPay` | Callbacks with screen messages ("Insert or tap the card", "Enter the PIN"...). | Planned |
+
+## Magic amounts
+
+The simulated gateways pick the outcome from the cents of the amount, like
+test cards in a sandbox:
+
+| Cents | Outcome |
+|---|---|
+| `,05` | Declined: insufficient funds |
+| `,13` | The terminal never answers; the payment ends with a timeout |
+| `,66` | Terminal error |
+| `,77` | Cancelled by the customer |
+| any other | Approved |
+
 ## Channel contract
 
 - MethodChannel: `dev.nrbedin/pos_payment_kit`
@@ -63,13 +83,18 @@ invalid response) throw a `PosPaymentException` with a normalized
 
 | Method | Arguments | Returns |
 |---|---|---|
-| `initialize` | `{gateway, terminalId}` | `null` or `PlatformException(code)` |
+| `initialize` | `{gateway, terminalId, timeoutMs?}` | `null` or `PlatformException(code)` |
 | `pay` | `{amountInCents, method, installments, orderId}` | `{status, transactionId?, authorizationCode?, cardBrand?, maskedPan?, errorCode?, message?}` |
 | `cancel` | `{transactionId}` | `{status, errorCode?, message?}` |
 | `getStatus` | none | `{initialized, gateway?, busy}` |
 | `dispose` | none | `null` |
 
-- `gateway`: `simPay` or `novaPay`.
+- `gateway`: `simPay` or `novaPay`. Calling `initialize` again replaces the
+  gateway in use.
+- `timeoutMs`: how long a payment or cancellation can take before it ends
+  with a timeout (default 30 000). The native side owns this timer.
+- Only one payment or cancellation runs at a time; another call gets
+  `GATEWAY_BUSY`.
 - `method`: `credit`, `debit`, `voucher` or `pix`.
 - `pay` status: `approved`, `declined`, `cancelled`, `timedOut` or `failed`.
 - `cancel` status: `cancelled` or `rejected`. `cancel` voids an approved
