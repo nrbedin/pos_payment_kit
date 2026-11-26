@@ -61,7 +61,7 @@ invalid response) throw a `PosPaymentException` with a normalized
 | Gateway | SDK style (simulated) | Status |
 |---|---|---|
 | `simPay` | Blocking calls with numeric response codes. The adapter runs them on a background thread. | Available |
-| `novaPay` | Callbacks with screen messages ("Insert or tap the card", "Enter the PIN"...). | Planned |
+| `novaPay` | Callbacks from its own thread, with screen messages ("Insert or tap the card", "Enter the PIN", "Remove the card"). The adapter only translates them. | Available |
 
 ## Magic amounts
 

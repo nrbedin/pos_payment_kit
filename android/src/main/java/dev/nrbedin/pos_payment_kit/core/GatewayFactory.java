@@ -1,6 +1,8 @@
 package dev.nrbedin.pos_payment_kit.core;
 
 import androidx.annotation.NonNull;
+import dev.nrbedin.pos_payment_kit.gateways.novapay.NovaPayAdapter;
+import dev.nrbedin.pos_payment_kit.gateways.novapay.NovaPayFakeSdk;
 import dev.nrbedin.pos_payment_kit.gateways.simpay.SimPayAdapter;
 import dev.nrbedin.pos_payment_kit.gateways.simpay.SimPayFakeSdk;
 import java.util.EnumMap;
@@ -32,6 +34,9 @@ public final class GatewayFactory {
             new SimPayAdapter(
                 new SimPayFakeSdk(new SimPayFakeSdk.SleepingDelay()),
                 Executors.newSingleThreadExecutor(runnable -> new Thread(runnable, "SimPay"))));
+    providers.put(
+        GatewayType.NOVA_PAY,
+        () -> new NovaPayAdapter(new NovaPayFakeSdk(NovaPayFakeSdk.backgroundScheduler())));
     return new GatewayFactory(providers);
   }
 

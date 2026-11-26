@@ -7,8 +7,6 @@ import static org.junit.Assert.assertTrue;
 
 import dev.nrbedin.pos_payment_kit.core.CancellationResult;
 import dev.nrbedin.pos_payment_kit.core.ErrorCode;
-import dev.nrbedin.pos_payment_kit.core.GatewayFactory;
-import dev.nrbedin.pos_payment_kit.core.GatewayType;
 import dev.nrbedin.pos_payment_kit.core.PaymentEvent;
 import dev.nrbedin.pos_payment_kit.core.PaymentMethod;
 import dev.nrbedin.pos_payment_kit.core.PaymentRequest;
@@ -135,18 +133,5 @@ public class SimPayAdapterTest {
 
     assertTrue(executor.isShutdown());
     assertEquals(ErrorCode.NOT_INITIALIZED, result.errors.get(0).getCode());
-  }
-
-  @Test
-  public void defaultFactory_createsSimPayAndNotNovaPayYet() throws PosException {
-    GatewayFactory factory = GatewayFactory.createDefault();
-
-    assertTrue(factory.create(GatewayType.SIM_PAY) instanceof SimPayAdapter);
-    try {
-      factory.create(GatewayType.NOVA_PAY);
-      throw new AssertionError("NovaPay should not be available yet");
-    } catch (PosException e) {
-      assertEquals(ErrorCode.UNKNOWN_GATEWAY, e.getCode());
-    }
   }
 }
