@@ -56,6 +56,26 @@ Commands that fail before they get a result (not initialized, gateway busy,
 invalid response) throw a `PosPaymentException` with a normalized
 `PosErrorCode`.
 
+## Gateways
+
+| Gateway | SDK style (simulated) | Status |
+|---|---|---|
+| `simPay` | Blocking calls with numeric response codes. The adapter runs them on a background thread. | Available |
+| `novaPay` | Callbacks with screen messages ("Insert or tap the card", "Enter the PIN"...). | Planned |
+
+## Magic amounts
+
+The simulated gateways pick the outcome from the cents of the amount, like
+test cards in a sandbox:
+
+| Cents | Outcome |
+|---|---|
+| `,05` | Declined: insufficient funds |
+| `,13` | The terminal never answers; the payment ends with a timeout |
+| `,66` | Terminal error |
+| `,77` | Cancelled by the customer |
+| any other | Approved |
+
 ## Channel contract
 
 - MethodChannel: `dev.nrbedin/pos_payment_kit`
