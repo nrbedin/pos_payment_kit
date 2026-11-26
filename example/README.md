@@ -17,10 +17,11 @@ lib/app/
   app_widget.dart        MaterialApp.router(routerConfig: Modular.routerConfig)
   core/
     core_module.dart     exportedBinds: PosPaymentKit, TerminalDatasource,
-                         TransactionsLocalDatasource
-    data/                TerminalDatasource: starts the terminal once;
-                         TransactionsLocalDatasource: history in
-                         shared_preferences
+                         TerminalSettingsStorage, TransactionsLocalDatasource
+    data/                TerminalDatasource: starts the terminal once and
+                         switches it (dispose + initialize);
+                         TerminalSettingsStorage and
+                         TransactionsLocalDatasource: shared_preferences
     domain/              TerminalSettings, Gateway
     formatters/          money
   modules/checkout/      route "/"
@@ -33,6 +34,7 @@ lib/app/
                          sealed states, page with Observer + switch
   modules/transactions/  routes "/transactions/" and "/transactions/:id"
                          (same layers as checkout)
+  modules/settings/      route "/settings/" (same layers as checkout)
 ```
 
 ## Checkout flow
@@ -62,8 +64,18 @@ Every approved payment is saved in the local history.
 The simulated terminals keep their transactions in memory, so a payment
 from an earlier app session is "not found" on the terminal.
 
-The app starts the NovaPay gateway on the first payment. Choosing the
-gateway comes with the settings module.
+## Settings flow
+
+1. **Settings** (`/settings/`, the gear icon on the checkout screen): the
+   terminal state from `getStatus` (not started, ready or busy), the
+   gateway (SimPay or NovaPay), the terminal id and the payment timeout.
+2. **Apply:** the app checks that the terminal is not busy, calls
+   `dispose`, saves the settings and calls `initialize` with the new ones.
+   While it runs, the back button is blocked; then the screen shows the
+   new state, or why it failed.
+3. The settings stay saved, so the app starts the same gateway after a
+   restart. The first time, it uses NovaPay on terminal `AURORA-01`. The
+   terminal starts on the first payment, cancellation or apply.
 
 ## Tests
 
