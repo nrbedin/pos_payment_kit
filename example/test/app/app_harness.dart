@@ -5,6 +5,7 @@ import 'package:pos_checkout_demo/app/app_module.dart';
 import 'package:pos_checkout_demo/app/app_widget.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/presentation/pages/checkout_page.dart';
 import 'package:pos_payment_kit/pos_payment_kit_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_pos_platform.dart';
 
@@ -26,8 +27,10 @@ class AppHarness {
 
   late final FakePosPlatform platform;
 
-  /// Replaces the plugin's native side and pumps the app.
+  /// Replaces the plugin's native side, starts with an empty history and
+  /// pumps the app.
   Future<void> start() async {
+    SharedPreferences.setMockInitialValues({});
     final original = PosPaymentKitPlatform.instance;
     platform = FakePosPlatform(stepDelay: step);
     PosPaymentKitPlatform.instance = platform;

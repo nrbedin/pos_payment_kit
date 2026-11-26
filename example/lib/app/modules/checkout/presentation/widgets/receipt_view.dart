@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatters/date_time.dart';
 import '../../../../core/formatters/money.dart';
 import '../../domain/entities/receipt.dart';
 
@@ -18,12 +19,6 @@ class ReceiptView extends StatelessWidget {
   /// Starts a new payment.
   final VoidCallback onNewPayment;
 
-  static String _time(DateTime time) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${time.year}-${two(time.month)}-${two(time.day)} '
-        '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -40,7 +35,7 @@ class ReceiptView extends StatelessWidget {
       ('Authorization', receipt.authorizationCode),
       ('Transaction', receipt.transactionId),
       ('Order', request.orderId),
-      ('Date', _time(receipt.approvedAt)),
+      ('Date', formatDateTime(receipt.approvedAt)),
     ];
 
     return Column(

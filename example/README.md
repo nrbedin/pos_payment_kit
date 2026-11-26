@@ -16,8 +16,11 @@ lib/app/
   app_module.dart        root module: imports CoreModule, routes
   app_widget.dart        MaterialApp.router(routerConfig: Modular.routerConfig)
   core/
-    core_module.dart     exportedBinds: PosPaymentKit, TerminalDatasource
-    data/                TerminalDatasource: starts the terminal once
+    core_module.dart     exportedBinds: PosPaymentKit, TerminalDatasource,
+                         TransactionsLocalDatasource
+    data/                TerminalDatasource: starts the terminal once;
+                         TransactionsLocalDatasource: history in
+                         shared_preferences
     domain/              TerminalSettings, Gateway
     formatters/          money
   modules/checkout/      route "/"
@@ -28,6 +31,8 @@ lib/app/
     domain/              entities, enums, exceptions, repository contract
     presentation/        controller (rules), MobX store (state only),
                          sealed states, page with Observer + switch
+  modules/transactions/  routes "/transactions/" and "/transactions/:id"
+                         (same layers as checkout)
 ```
 
 ## Checkout flow
@@ -41,6 +46,22 @@ lib/app/
    timeout, terminal error, cancelled by the customer, terminal busy) with
    "Try again" and "Change payment".
 
+Every approved payment is saved in the local history.
+
+## Transactions flow
+
+1. **History** (`/transactions/`, the receipt icon on the checkout screen):
+   approved payments, newest first, with their status.
+2. **Detail** (`/transactions/:id`): every field of the receipt and
+   "Cancel transaction", with a confirmation dialog.
+3. **Cancellation:** the plugin's `cancel` runs on the terminal. While it
+   runs, the back button is blocked; then the screen shows "Transaction
+   cancelled" or why it was refused (not found, already cancelled, busy,
+   timeout, terminal error). The history keeps the new status.
+
+The simulated terminals keep their transactions in memory, so a payment
+from an earlier app session is "not found" on the terminal.
+
 The app starts the NovaPay gateway on the first payment. Choosing the
 gateway comes with the settings module.
 
@@ -50,8 +71,10 @@ gateway comes with the settings module.
 make test-app
 ```
 
-- Data: models, datasource (with a fake plugin platform) and repository.
-- Controller: `fake_async` plays the NovaPay timeline second by second.
+- Data: models, datasources (with a fake plugin platform and mocked
+  shared_preferences) and repositories.
+- Controllers: `fake_async` plays the NovaPay timeline second by second;
+  the cancellation states are checked step by step.
 - Full app: `test/app/`, with the plugin's native side replaced through
   `PosPaymentKitPlatform.instance`. Each file pumps the app once: see
   `test/app/app_harness.dart` for why.

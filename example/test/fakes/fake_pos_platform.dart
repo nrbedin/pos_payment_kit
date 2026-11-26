@@ -30,6 +30,12 @@ class FakePosPlatform extends PosPaymentKitPlatform
 
   var _approved = 0;
 
+  String _approve() {
+    final id = 'NP-${(++_approved).toString().padLeft(8, '0')}';
+    _approvedIds.add(id);
+    return id;
+  }
+
   Future<void> close() => _events.close();
 
   @override
@@ -90,7 +96,7 @@ class FakePosPlatform extends PosPaymentKitPlatform
         ),
       13 => const PaymentTimedOut(message: 'The terminal did not answer'),
       _ => PaymentApproved(
-          transactionId: 'NP-${(++_approved).toString().padLeft(8, '0')}',
+          transactionId: _approve(),
           authorizationCode: 'N12345',
           cardBrand: isPix ? null : 'Elo',
           maskedPan: isPix ? null : '**** **** **** 5100',
@@ -98,9 +104,33 @@ class FakePosPlatform extends PosPaymentKitPlatform
     };
   }
 
+  /// Every transaction id sent to `cancel`.
+  final cancelRequests = <String>[];
+
+  /// Thrown by the next `cancel` calls, when set.
+  PosPaymentException? cancelError;
+
+  final _approvedIds = <String>{};
+  final _cancelledIds = <String>{};
+
+  /// Like the real adapters: only approved, not yet cancelled ids of this
+  /// session can be cancelled. Answers after one [stepDelay].
   @override
-  Future<CancellationResult> cancel(String transactionId) async =>
-      const CancellationSucceeded();
+  Future<CancellationResult> cancel(String transactionId) async {
+    cancelRequests.add(transactionId);
+    final error = cancelError;
+    if (error != null) throw error;
+    await Future<void>.delayed(stepDelay);
+    if (!_approvedIds.contains(transactionId)) {
+      return const CancellationRejected(
+          errorCode: PosErrorCode.transactionNotFound);
+    }
+    if (!_cancelledIds.add(transactionId)) {
+      return const CancellationRejected(
+          errorCode: PosErrorCode.alreadyCancelled);
+    }
+    return const CancellationSucceeded(message: 'Transaction cancelled');
+  }
 
   @override
   Future<TerminalStatus> getStatus() async => TerminalStatus(
