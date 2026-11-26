@@ -1,0 +1,15 @@
+import 'package:flutter_modular/flutter_modular.dart';
+
+import 'core/core_module.dart';
+import 'modules/checkout/checkout_module.dart';
+
+/// Root module: shared dependencies and the route of each feature module.
+class AppModule extends Module {
+  @override
+  List<Module> get imports => [CoreModule()];
+
+  @override
+  void routes(RouteManager r) {
+    r.module('/', module: CheckoutModule());
+  }
+}
