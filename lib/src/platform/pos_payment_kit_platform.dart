@@ -30,10 +30,12 @@ abstract class PosPaymentKitPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  /// Starts [gateway] for the terminal [terminalId].
+  /// Starts [gateway] for the terminal [terminalId]. Each payment or
+  /// cancellation ends with a timeout after [paymentTimeout].
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
+    required Duration paymentTimeout,
   }) {
     throw UnimplementedError('initialize() has not been implemented.');
   }

@@ -12,6 +12,7 @@ class FakePlatform extends PosPaymentKitPlatform
   final eventsController = StreamController<PaymentEvent>.broadcast();
   GatewayType? gateway;
   String? terminalId;
+  Duration? paymentTimeout;
   PaymentRequest? lastRequest;
   String? lastTransactionId;
   Object? error;
@@ -33,10 +34,12 @@ class FakePlatform extends PosPaymentKitPlatform
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
+    required Duration paymentTimeout,
   }) async {
     _record('initialize');
     this.gateway = gateway;
     this.terminalId = terminalId;
+    this.paymentTimeout = paymentTimeout;
   }
 
   @override
@@ -102,17 +105,37 @@ void main() {
     expect(fake.calls, ['getStatus']);
   });
 
-  test('initialize trims the terminal id', () async {
+  test('initialize trims the terminal id and uses the default timeout',
+      () async {
     await kit.initialize(gateway: GatewayType.simPay, terminalId: ' T-01 ');
 
     expect(fake.gateway, GatewayType.simPay);
     expect(fake.terminalId, 'T-01');
+    expect(fake.paymentTimeout, PosPaymentKit.defaultPaymentTimeout);
   });
 
-  test('initialize rejects a blank terminal id without calling the platform',
+  test('initialize passes a custom timeout', () async {
+    await kit.initialize(
+      gateway: GatewayType.simPay,
+      terminalId: 'T-01',
+      paymentTimeout: const Duration(seconds: 5),
+    );
+
+    expect(fake.paymentTimeout, const Duration(seconds: 5));
+  });
+
+  test('initialize rejects bad arguments without calling the platform',
       () async {
     await expectLater(
       kit.initialize(gateway: GatewayType.simPay, terminalId: '  '),
+      throwsArgumentError,
+    );
+    await expectLater(
+      kit.initialize(
+        gateway: GatewayType.simPay,
+        terminalId: 'T-01',
+        paymentTimeout: Duration.zero,
+      ),
       throwsArgumentError,
     );
     expect(fake.calls, isEmpty);

@@ -41,9 +41,13 @@ class MethodChannelPosPaymentKit extends PosPaymentKitPlatform {
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
+    required Duration paymentTimeout,
   }) =>
-      _invoke(
-          'initialize', {'gateway': gateway.name, 'terminalId': terminalId});
+      _invoke('initialize', {
+        'gateway': gateway.name,
+        'terminalId': terminalId,
+        'timeoutMs': paymentTimeout.inMilliseconds,
+      });
 
   @override
   Future<PaymentResult> pay(PaymentRequest request) => _invokeAndRead(

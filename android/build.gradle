@@ -41,6 +41,8 @@ android {
     }
 
     testOptions {
+        // android.util.Log (PosLog) does nothing in JVM unit tests.
+        unitTests.returnDefaultValues = true
         unitTests.all {
             testLogging {
                events "passed", "skipped", "failed", "standardOut", "standardError"

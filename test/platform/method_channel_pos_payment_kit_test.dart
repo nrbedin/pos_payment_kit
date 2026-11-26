@@ -47,14 +47,22 @@ void main() {
         'dev.nrbedin/pos_payment_kit/events');
   });
 
-  test('initialize sends the gateway name and the terminal id', () async {
+  test('initialize sends the gateway, the terminal id and the timeout',
+      () async {
     answer((_) => null);
 
-    await platform.initialize(gateway: GatewayType.novaPay, terminalId: 'T-01');
+    await platform.initialize(
+      gateway: GatewayType.novaPay,
+      terminalId: 'T-01',
+      paymentTimeout: const Duration(seconds: 20),
+    );
 
     expect(calls.single.method, 'initialize');
-    expect(
-        calls.single.arguments, {'gateway': 'novaPay', 'terminalId': 'T-01'});
+    expect(calls.single.arguments, {
+      'gateway': 'novaPay',
+      'terminalId': 'T-01',
+      'timeoutMs': 20000,
+    });
   });
 
   test('pay sends the request and reads the result', () async {

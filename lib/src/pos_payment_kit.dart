@@ -25,18 +25,32 @@ class PosPaymentKit {
   PosPaymentKitPlatform get _native =>
       _platform ?? PosPaymentKitPlatform.instance;
 
+  /// Default time a payment or cancellation can take before it times out.
+  static const defaultPaymentTimeout = Duration(seconds: 30);
+
   /// Starts [gateway] for the terminal [terminalId].
   ///
-  /// Call [dispose] before starting another gateway.
+  /// A payment or cancellation that takes longer than [paymentTimeout] ends
+  /// with a timeout. Calling it again replaces the gateway in use; while an
+  /// operation runs it throws `GATEWAY_BUSY`.
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
+    Duration paymentTimeout = defaultPaymentTimeout,
   }) async {
     final id = terminalId.trim();
     if (id.isEmpty) {
       throw ArgumentError.value(terminalId, 'terminalId', 'must not be empty');
     }
-    await _native.initialize(gateway: gateway, terminalId: id);
+    if (paymentTimeout <= Duration.zero) {
+      throw ArgumentError.value(
+          paymentTimeout, 'paymentTimeout', 'must be greater than zero');
+    }
+    await _native.initialize(
+      gateway: gateway,
+      terminalId: id,
+      paymentTimeout: paymentTimeout,
+    );
   }
 
   /// Runs a payment and waits for its outcome. Only one payment runs at a
