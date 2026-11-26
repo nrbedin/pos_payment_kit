@@ -47,10 +47,31 @@ class FakePosPlatform extends PosPaymentKitPlatform
     initializeCalls.add((gateway: gateway, terminalId: terminalId));
     final error = initializeError;
     if (error != null) throw error;
+    _initialized = true;
+  }
+
+  /// Number of `dispose` calls.
+  var disposeCalls = 0;
+
+  var _initialized = false;
+
+  /// Operations (payments or cancellations) running now.
+  var _running = 0;
+
+  Future<T> _track<T>(Future<T> Function() operation) async {
+    _running++;
+    try {
+      return await operation();
+    } finally {
+      _running--;
+    }
   }
 
   @override
-  Future<PaymentResult> pay(PaymentRequest request) async {
+  Future<PaymentResult> pay(PaymentRequest request) =>
+      _track(() => _pay(request));
+
+  Future<PaymentResult> _pay(PaymentRequest request) async {
     payRequests.add(request);
     final error = payError;
     if (error != null) throw error;
@@ -116,7 +137,10 @@ class FakePosPlatform extends PosPaymentKitPlatform
   /// Like the real adapters: only approved, not yet cancelled ids of this
   /// session can be cancelled. Answers after one [stepDelay].
   @override
-  Future<CancellationResult> cancel(String transactionId) async {
+  Future<CancellationResult> cancel(String transactionId) =>
+      _track(() => _cancel(transactionId));
+
+  Future<CancellationResult> _cancel(String transactionId) async {
     cancelRequests.add(transactionId);
     final error = cancelError;
     if (error != null) throw error;
@@ -134,14 +158,17 @@ class FakePosPlatform extends PosPaymentKitPlatform
 
   @override
   Future<TerminalStatus> getStatus() async => TerminalStatus(
-        initialized: initializeCalls.isNotEmpty,
-        busy: false,
-        gateway: initializeCalls.isEmpty ? null : initializeCalls.last.gateway,
+        initialized: _initialized,
+        busy: _running > 0,
+        gateway: _initialized ? initializeCalls.last.gateway : null,
       );
 
   @override
   Stream<PaymentEvent> get events => _events.stream;
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    disposeCalls++;
+    _initialized = false;
+  }
 }

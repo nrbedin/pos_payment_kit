@@ -46,13 +46,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
               automaticallyImplyLeading: false,
               actions: [
                 // Hidden while the terminal runs a payment.
-                if (!controller.store.isProcessing)
+                if (!controller.store.isProcessing) ...[
                   IconButton(
                     key: const Key('open-history'),
                     tooltip: 'Transactions',
                     onPressed: () => Modular.to.pushNamed('/transactions/'),
                     icon: const Icon(Icons.receipt_long),
                   ),
+                  IconButton(
+                    key: const Key('open-settings'),
+                    tooltip: 'Settings',
+                    onPressed: () => Modular.to.pushNamed('/settings/'),
+                    icon: const Icon(Icons.settings),
+                  ),
+                ],
               ],
             ),
             body: SafeArea(

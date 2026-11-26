@@ -2,6 +2,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart';
 
 import 'data/terminal_datasource.dart';
+import 'data/terminal_settings_storage.dart';
 import 'data/transactions_local_datasource.dart';
 
 /// Dependencies shared by every feature module.
@@ -20,6 +21,7 @@ class CoreModule extends Module {
     // A closure, not PosPaymentKit.new: the injector must not try to fill
     // the optional `platform` parameter.
     i.addSingleton<PosPaymentKit>(() => PosPaymentKit());
+    i.addSingleton<TerminalSettingsStorage>(TerminalSettingsStorage.new);
     i.addSingleton<TerminalDatasource>(TerminalDatasource.new);
     i.addSingleton<TransactionsLocalDatasource>(
         TransactionsLocalDatasource.new);

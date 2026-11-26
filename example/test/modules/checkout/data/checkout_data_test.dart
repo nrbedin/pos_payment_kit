@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
+import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/datasources/payment_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/models/payment_request_model.dart';
@@ -47,6 +48,8 @@ class _FakeDatasource implements PaymentDatasource {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('PaymentRequestModel', () {
     test('converts the entity, JSON and the plugin request', () {
       final model = PaymentRequestModel.fromEntity(_request);
@@ -178,7 +181,8 @@ void main() {
     setUp(() {
       platform = FakePosPlatform(stepDelay: Duration.zero);
       final kit = pos.PosPaymentKit(platform: platform);
-      datasource = PosPaymentDatasource(kit, TerminalDatasource(kit));
+      datasource = PosPaymentDatasource(
+          kit, TerminalDatasource(kit, TerminalSettingsStorage()));
     });
 
     tearDown(() => platform.close());
@@ -220,7 +224,10 @@ void main() {
       repository = CheckoutRepositoryImpl(
         datasource,
         history,
-        TerminalDatasource(pos.PosPaymentKit(platform: FakePosPlatform())),
+        TerminalDatasource(
+          pos.PosPaymentKit(platform: FakePosPlatform()),
+          TerminalSettingsStorage(),
+        ),
       );
     });
 

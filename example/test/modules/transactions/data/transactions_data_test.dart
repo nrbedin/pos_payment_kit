@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_checkout_demo/app/core/data/models/transaction_record_model.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
+import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/data/datasources/cancellation_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/data/models/cancellation_result_model.dart';
@@ -54,8 +55,8 @@ void main() {
       final platform = FakePosPlatform(stepDelay: Duration.zero);
       addTearDown(platform.close);
       final kit = pos.PosPaymentKit(platform: platform);
-      final datasource =
-          PosCancellationDatasource(kit, TerminalDatasource(kit));
+      final datasource = PosCancellationDatasource(
+          kit, TerminalDatasource(kit, TerminalSettingsStorage()));
 
       final result = await datasource.cancel('NP-404');
 

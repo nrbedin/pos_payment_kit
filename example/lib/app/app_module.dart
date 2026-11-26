@@ -2,6 +2,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import 'core/core_module.dart';
 import 'modules/checkout/checkout_module.dart';
+import 'modules/settings/settings_module.dart';
 import 'modules/transactions/transactions_module.dart';
 
 /// Root module: shared dependencies and the route of each feature module.
@@ -13,6 +14,7 @@ class AppModule extends Module {
   void routes(RouteManager r) {
     r
       ..module('/', module: CheckoutModule())
-      ..module('/transactions', module: TransactionsModule());
+      ..module('/transactions', module: TransactionsModule())
+      ..module('/settings', module: SettingsModule());
   }
 }
