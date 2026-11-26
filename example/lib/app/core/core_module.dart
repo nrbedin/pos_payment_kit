@@ -2,12 +2,15 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart';
 
 import 'data/terminal_datasource.dart';
+import 'data/transactions_local_datasource.dart';
 
 /// Dependencies shared by every feature module.
 ///
 /// Feature modules list it in `imports` and see only what [exportedBinds]
 /// registers. Modular creates the imported injector once per module type,
-/// so every module gets the same [PosPaymentKit] and [TerminalDatasource].
+/// so every module gets the same [PosPaymentKit], [TerminalDatasource] and
+/// [TransactionsLocalDatasource] (the checkout writes the history, the
+/// transactions module reads it).
 ///
 /// Tests replace the native side with `PosPaymentKitPlatform.instance`, not
 /// here: [PosPaymentKit] reads the platform on every call.
@@ -18,5 +21,7 @@ class CoreModule extends Module {
     // the optional `platform` parameter.
     i.addSingleton<PosPaymentKit>(() => PosPaymentKit());
     i.addSingleton<TerminalDatasource>(TerminalDatasource.new);
+    i.addSingleton<TransactionsLocalDatasource>(
+        TransactionsLocalDatasource.new);
   }
 }

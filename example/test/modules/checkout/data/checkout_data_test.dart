@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
+import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/datasources/payment_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/models/payment_request_model.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/models/payment_result_model.dart';
@@ -14,6 +15,7 @@ import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/payment_meth
 import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/rejection_reason.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/exceptions/checkout_exception.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart' as pos;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../fakes/fake_pos_platform.dart';
 
@@ -208,11 +210,47 @@ void main() {
 
   group('CheckoutRepositoryImpl', () {
     late _FakeDatasource datasource;
+    late TransactionsLocalDatasource history;
     late CheckoutRepositoryImpl repository;
 
     setUp(() {
+      SharedPreferences.setMockInitialValues({});
       datasource = _FakeDatasource();
-      repository = CheckoutRepositoryImpl(datasource);
+      history = TransactionsLocalDatasource();
+      repository = CheckoutRepositoryImpl(
+        datasource,
+        history,
+        TerminalDatasource(pos.PosPaymentKit(platform: FakePosPlatform())),
+      );
+    });
+
+    test('saves an approved payment in the history', () async {
+      datasource.result = const PaymentResultModel(
+        status: 'approved',
+        transactionId: 'NP-1',
+        authorizationCode: 'A1',
+        cardBrand: 'Elo',
+        maskedPan: '**** 5100',
+      );
+
+      await repository.pay(_request);
+
+      final saved = (await history.readAll()).single;
+      expect(saved.transactionId, 'NP-1');
+      expect(saved.orderId, 'ORD-1');
+      expect(saved.amountInCents, 2590);
+      expect(saved.method, 'credit');
+      expect(saved.installments, 3);
+      expect(saved.gateway, 'novaPay');
+      expect(saved.status, 'approved');
+    });
+
+    test('does not save payments that were not approved', () async {
+      datasource.result = const PaymentResultModel(status: 'declined');
+
+      await repository.pay(_request);
+
+      expect(await history.readAll(), isEmpty);
     });
 
     tearDown(() => datasource.close());

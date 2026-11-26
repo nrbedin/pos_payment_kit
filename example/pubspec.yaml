@@ -16,6 +16,7 @@ dependencies:
   mobx: ^2.5.0
   pos_payment_kit:
     path: ../
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
