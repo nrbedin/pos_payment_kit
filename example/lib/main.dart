@@ -1,22 +1,15 @@
+// Example app of the pos_payment_kit plugin: a POS checkout for the
+// fictional "Café Aurora", built with flutter_modular 6 and MobX.
+//
+// Only the data layer of each module knows the plugin. The gateways are
+// simulated on the native side; see the README for the magic amounts.
+
 import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
 
-// Placeholder app. It is replaced by the flutter_modular + MobX checkout app
-// in a later step, once the native side is in place.
+import 'app/app_module.dart';
+import 'app/app_widget.dart';
+
 void main() {
-  runApp(const DemoApp());
-}
-
-class DemoApp extends StatelessWidget {
-  const DemoApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'POS Checkout Demo',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('POS Checkout Demo')),
-        body: const Center(child: Text('Coming soon')),
-      ),
-    );
-  }
+  runApp(ModularApp(module: AppModule(), child: const AppWidget()));
 }
