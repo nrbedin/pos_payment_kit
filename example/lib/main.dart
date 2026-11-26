@@ -1,40 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:pos_payment_kit/pos_payment_kit.dart';
 
-// Placeholder app from the plugin template. It is replaced by the
-// flutter_modular + MobX checkout app in a later step.
+// Placeholder app. It is replaced by the flutter_modular + MobX checkout app
+// in a later step, once the native side is in place.
 void main() {
   runApp(const DemoApp());
 }
 
-class DemoApp extends StatefulWidget {
+class DemoApp extends StatelessWidget {
   const DemoApp({super.key});
-
-  @override
-  State<DemoApp> createState() => _DemoAppState();
-}
-
-class _DemoAppState extends State<DemoApp> {
-  final _plugin = PosPaymentKit();
-  String _platformVersion = 'Unknown';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPlatformVersion();
-  }
-
-  Future<void> _loadPlatformVersion() async {
-    String version;
-    try {
-      version = await _plugin.getPlatformVersion() ?? 'Unknown';
-    } on PlatformException {
-      version = 'Failed to get platform version.';
-    }
-    if (!mounted) return;
-    setState(() => _platformVersion = version);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +15,7 @@ class _DemoAppState extends State<DemoApp> {
       title: 'POS Checkout Demo',
       home: Scaffold(
         appBar: AppBar(title: const Text('POS Checkout Demo')),
-        body: Center(child: Text('Running on: $_platformVersion')),
+        body: const Center(child: Text('Coming soon')),
       ),
     );
   }
