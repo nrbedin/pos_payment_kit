@@ -11,5 +11,7 @@ import 'app/app_module.dart';
 import 'app/app_widget.dart';
 
 void main() {
+  // The animated splash opens the app; tests start straight at "/".
+  Modular.setInitialRoute('/splash');
   runApp(ModularApp(module: AppModule(), child: const AppWidget()));
 }

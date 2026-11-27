@@ -47,16 +47,26 @@ O ícone é uma maquininha com "nrbedin" na tela, nas cores do
 [nrbedin.github.io](https://nrbedin.github.io): azul-petróleo `#1F4E5F`,
 coral `#FF8A65` e o fundo `#0E2830`.
 
-- Tudo sai de um só desenho, `brand/draw.py`, que gera os vetores do Android
-  e os PNGs. Depois de mudar o desenho, rode `make app-brand` (macOS: os
+- Tudo sai de um só desenho, `brand/draw.py`, que gera os vetores do Android,
+  os PNGs e os paths em Dart da splash animada. O `brand/logo.png` é o logo
+  com fundo transparente. Depois de mudar o desenho, rode `make app-brand` (macOS: os
   PNGs são gerados pelo `brand/svg2png.swift`).
 - **Android 8+:** ícone adaptativo (`mipmap-anydpi-v26`), com uma camada
   monocromática para os ícones temáticos do Android 13+. O desenho cabe no
   círculo de qualquer formato de ícone.
 - **Android 7 e anteriores:** PNGs redondos em `mipmap-*`.
-- **Splash:** o ícone no fundo escuro. No Android 12+, pelos atributos de
-  splash em `values-v31` e `values-night-v31`; antes, pelo
-  `launch_background.xml`.
+- **Splash nativa:** o logo, sem fundo, centralizado no azul-petróleo escuro.
+  No Android 12+, pelos atributos de splash em `values-v31` e
+  `values-night-v31`; antes, pelo `launch_background.xml`. Nos dois casos, o
+  logo tem 288dp, o mesmo tamanho da splash em Flutter.
+- **Splash animada** (`modules/splash`, rota `/splash`, a rota inicial do
+  `main.dart`): começa com a mesma imagem da splash nativa, então a troca do
+  Android para o Flutter não aparece. Depois, a maquininha "faz um
+  pagamento": quatro teclas são digitadas como uma senha, a tela acende e
+  saem ondas de aproximação. A maquininha sobe, o nome do app e
+  `nrbedin.github.io` aparecem embaixo, e tudo some antes de abrir o
+  checkout (2,6 s). Com "remover animações" ligado no Android, mostra só a
+  imagem final por um instante. Os testes do app começam direto em `/`.
 - O tema do Material (`core/theme/brand_theme.dart`) usa o mesmo
   azul-petróleo, com o coral de destaque. Os erros continuam no vermelho do
   Material.
@@ -91,6 +101,7 @@ lib/app/
   modules/transactions/  rotas "/transactions/" e "/transactions/:id"
                          (mesmas camadas do checkout)
   modules/settings/      rota "/settings/" (mesmas camadas do checkout)
+  modules/splash/        rota "/splash": página animada e o desenho do logo
 lib/l10n/                app_pt.arb, app_en.arb e gen/ (gerado)
 brand/                   desenho do ícone e da splash (draw.py) e prévias
 ```

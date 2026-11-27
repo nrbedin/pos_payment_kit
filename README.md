@@ -259,7 +259,7 @@ make app-release-apk  # APK de release (assinado com a chave de debug)
 |---|---|---|
 | `test/` | Dart: domínio, mappers, method e event channels (lado nativo simulado), fachada (plataforma fake) | 54 |
 | `android/src/test/` | JUnit 4: regras da sessão (scheduler fake com relógio manual), DTOs, factory, valores mágicos, máscara do PAN, os dois adapters e SDKs fake, chamadas do plugin, idioma do terminal | 80 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), fluxos completos com uma plataforma fake do plugin, nos dois idiomas | 85 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), fluxos completos com uma plataforma fake do plugin, nos dois idiomas, splash | 88 |
 | `example/integration_test/` | Os dois gateways reais de ponta a ponta, num aparelho | — |
 
 ```sh

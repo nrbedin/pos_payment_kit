@@ -46,15 +46,26 @@ The icon is a POS terminal with "nrbedin" on the screen, in the colours of
 `#FF8A65` and the `#0E2830` background.
 
 - Everything comes from one drawing, `brand/draw.py`, which writes the
-  Android vectors and the PNGs. After changing it, run `make app-brand`
+  Android vectors, the PNGs and the Dart paths of the animated splash.
+  `brand/logo.png` is the logo on a transparent background. After changing it, run `make app-brand`
   (macOS: the PNGs are rendered by `brand/svg2png.swift`).
 - **Android 8+:** adaptive icon (`mipmap-anydpi-v26`), with a monochrome
   layer for the themed icons of Android 13+. The drawing fits the circle of
   any icon shape.
 - **Android 7 and older:** round PNGs in `mipmap-*`.
-- **Splash:** the icon on the dark background. On Android 12+, through the
-  splash attributes in `values-v31` and `values-night-v31`; before that,
-  through `launch_background.xml`.
+- **Native splash:** the logo, with no background, centred on the dark
+  teal. On Android 12+, through the splash attributes in `values-v31` and
+  `values-night-v31`; before that, through `launch_background.xml`. In both,
+  the logo is 288dp, the size of the Flutter splash.
+- **Animated splash** (`modules/splash`, route `/splash`, the initial route
+  set in `main.dart`): it starts with the same picture as the native
+  splash, so the switch from Android to Flutter does not show. Then the
+  terminal "takes a payment": four keys are typed like a PIN, the screen
+  lights up and contactless waves leave it. The terminal moves up, the app
+  name and `nrbedin.github.io` appear below it, and everything fades out
+  before the checkout opens (2.6 s). With Android's "remove animations" on,
+  it shows only the final picture for a moment. The app tests start
+  straight at `/`.
 - The Material theme (`core/theme/brand_theme.dart`) uses the same teal,
   with coral as the accent. Errors keep Material's red.
 
@@ -88,6 +99,7 @@ lib/app/
   modules/transactions/  routes "/transactions/" and "/transactions/:id"
                          (same layers as checkout)
   modules/settings/      route "/settings/" (same layers as checkout)
+  modules/splash/        route "/splash": animated page and the logo drawing
 lib/l10n/                app_pt.arb, app_en.arb and gen/ (generated)
 brand/                   icon and splash drawing (draw.py) and previews
 ```

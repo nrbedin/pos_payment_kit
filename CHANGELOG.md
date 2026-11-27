@@ -51,6 +51,9 @@ First release.
   adaptive icon with a themed (monochrome) layer, Android 12+ splash and the
   older splash, all vectors generated from `example/brand/draw.py`
   (`make app-brand`). The Material theme uses the same teal and coral.
+- Animated splash in Flutter (`/splash`): it continues the native splash
+  (the logo with no background) with a PIN, contactless waves and the app
+  name, then opens the checkout. Respects "remove animations".
 
 ### Tooling
 

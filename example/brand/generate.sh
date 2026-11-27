@@ -13,9 +13,15 @@ trap 'rm -rf "$TMP"' EXIT
 python3 "$BRAND/draw.py" "$TMP"
 swiftc -O "$BRAND/svg2png.swift" -o "$TMP/svg2png"
 
-# Previews, kept in the repo.
-cp "$TMP/icon.svg" "$TMP/splash.svg" "$BRAND/"
+# Previews, kept in the repo. logo.png has a transparent background.
+cp "$TMP/icon.svg" "$TMP/logo.svg" "$TMP/splash.svg" "$BRAND/"
 "$TMP/svg2png" "$TMP/icon.svg" "$BRAND/icon.png" 512
+"$TMP/svg2png" "$TMP/logo.svg" "$BRAND/logo.png" 512
+
+# Flutter animated splash: the same paths, in Dart.
+DART_OUT="$BRAND/../lib/app/modules/splash/presentation/widgets/brand_logo_paths.dart"
+cp "$TMP/brand_logo_paths.dart" "$DART_OUT"
+(cd "$BRAND/.." && ${FVM-fvm} dart format "$DART_OUT" >/dev/null)
 
 # Android 8+: adaptive icon (vector) and Android 12+ splash.
 cp "$TMP/ic_launcher_foreground.xml" "$TMP/ic_launcher_monochrome.xml" \
