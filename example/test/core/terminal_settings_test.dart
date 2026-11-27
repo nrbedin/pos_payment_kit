@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_checkout_demo/app/core/data/app_language_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/models/terminal_settings_model.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
@@ -63,7 +64,10 @@ void main() {
     setUp(() {
       platform = FakePosPlatform(stepDelay: const Duration(milliseconds: 10));
       terminal = TerminalDatasource(
-          PosPaymentKit(platform: platform), TerminalSettingsStorage());
+        PosPaymentKit(platform: platform),
+        TerminalSettingsStorage(),
+        AppLanguageStorage(),
+      );
     });
 
     tearDown(() => platform.close());

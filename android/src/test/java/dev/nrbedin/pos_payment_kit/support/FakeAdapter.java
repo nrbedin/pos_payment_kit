@@ -2,6 +2,7 @@ package dev.nrbedin.pos_payment_kit.support;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.core.CancellationResult;
 import dev.nrbedin.pos_payment_kit.core.GatewayAdapter;
 import dev.nrbedin.pos_payment_kit.core.PaymentCallback;
@@ -17,6 +18,7 @@ import dev.nrbedin.pos_payment_kit.core.PosException;
 public final class FakeAdapter implements GatewayAdapter {
   @Nullable public PosException initializeError;
   @Nullable public String terminalId;
+  @Nullable public TerminalLanguage language;
   @Nullable public PaymentCallback<Void> initializeCallback;
   public boolean answerInitializeAtOnce = true;
 
@@ -31,8 +33,12 @@ public final class FakeAdapter implements GatewayAdapter {
   public int disposeCount;
 
   @Override
-  public void initialize(@NonNull String terminalId, @NonNull PaymentCallback<Void> callback) {
+  public void initialize(
+      @NonNull String terminalId,
+      @NonNull TerminalLanguage language,
+      @NonNull PaymentCallback<Void> callback) {
     this.terminalId = terminalId;
+    this.language = language;
     this.initializeCallback = callback;
     if (!answerInitializeAtOnce) {
       return;

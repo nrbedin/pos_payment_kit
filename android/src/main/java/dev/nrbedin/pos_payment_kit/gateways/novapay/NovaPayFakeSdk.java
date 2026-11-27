@@ -46,13 +46,48 @@ public final class NovaPayFakeSdk {
 
   public static final String VOID_ALREADY_VOIDED = "ALREADY_VOIDED";
 
-  // Texts the terminal shows to the customer. The simulated terminal is a
-  // Brazilian one, so they are in Portuguese, like on a real POS in Brazil.
-  public static final String TEXT_INSERT_CARD = "Insira ou aproxime o cartão";
-  public static final String TEXT_ENTER_PIN = "Digite a senha";
-  public static final String TEXT_PROCESSING = "Processando...";
-  public static final String TEXT_REMOVE_CARD = "Retire o cartão";
-  public static final String TEXT_SCAN_QR = "Leia o QR Code no terminal";
+  /** Languages of the terminal display. Portuguese by default, like a Brazilian POS. */
+  public enum DisplayLanguage {
+    PORTUGUESE(
+        new Texts(
+            "Insira ou aproxime o cartão",
+            "Digite a senha",
+            "Processando...",
+            "Retire o cartão",
+            "Leia o QR Code no terminal")),
+    ENGLISH(
+        new Texts(
+            "Insert or tap the card",
+            "Enter the PIN",
+            "Processing...",
+            "Remove the card",
+            "Scan the QR code on the terminal"));
+
+    /** Texts the terminal shows in this language. */
+    public final Texts texts;
+
+    DisplayLanguage(Texts texts) {
+      this.texts = texts;
+    }
+  }
+
+  /** Texts the terminal shows to the customer during a payment. */
+  public static final class Texts {
+    public final String insertCard;
+    public final String enterPin;
+    public final String processing;
+    public final String removeCard;
+    public final String scanQr;
+
+    Texts(
+        String insertCard, String enterPin, String processing, String removeCard, String scanQr) {
+      this.insertCard = insertCard;
+      this.enterPin = enterPin;
+      this.processing = processing;
+      this.removeCard = removeCard;
+      this.scanQr = scanQr;
+    }
+  }
 
   /** Test card number returned by the simulated reader. The adapter must mask it. */
   static final String TEST_PAN = "5105105105105100";
@@ -162,6 +197,7 @@ public final class NovaPayFakeSdk {
   private final Scheduler scheduler;
   private final Map<String, Boolean> voidedByRef = new HashMap<>();
   private final List<Scheduler.Handle> pending = new ArrayList<>();
+  private DisplayLanguage displayLanguage = DisplayLanguage.PORTUGUESE;
   private boolean connected;
   private boolean released;
   /** Changes on every transaction, so steps of an aborted one are ignored. */
@@ -171,6 +207,11 @@ public final class NovaPayFakeSdk {
 
   public NovaPayFakeSdk(@NonNull Scheduler scheduler) {
     this.scheduler = scheduler;
+  }
+
+  /** Language of the next texts on the display. */
+  public synchronized void setDisplayLanguage(@NonNull DisplayLanguage language) {
+    displayLanguage = language;
   }
 
   /** Connects to the terminal. Answers later on the listener. */
@@ -257,14 +298,15 @@ public final class NovaPayFakeSdk {
   }
 
   private void scheduleCard(TxnRequest request, TransactionListener listener, int token) {
-    later(0, () -> listener.onDisplayMessage(TEXT_INSERT_CARD), token);
+    Texts texts = displayLanguage.texts;
+    later(0, () -> listener.onDisplayMessage(texts.insertCard), token);
     MagicAmountRules.Outcome outcome = MagicAmountRules.outcomeFor(request.amountInCents);
     if (outcome == MagicAmountRules.Outcome.TERMINAL_ERROR) {
       finishAt(CARD_READ_AT, token, () -> listener.onError(NovaError.READER_FAILURE, "Chip error"));
       return;
     }
     later(CARD_READ_AT, () -> listener.onCardDetected("CHIP"), token);
-    later(CARD_READ_AT, () -> listener.onDisplayMessage(TEXT_ENTER_PIN), token);
+    later(CARD_READ_AT, () -> listener.onDisplayMessage(texts.enterPin), token);
     if (outcome == MagicAmountRules.Outcome.CANCELLED_BY_CUSTOMER) {
       finishAt(
           PIN_DONE_AT,
@@ -272,12 +314,12 @@ public final class NovaPayFakeSdk {
           () -> listener.onError(NovaError.CANCELLED_BY_CARDHOLDER, "Cancel key pressed"));
       return;
     }
-    later(PIN_DONE_AT, () -> listener.onDisplayMessage(TEXT_PROCESSING), token);
+    later(PIN_DONE_AT, () -> listener.onDisplayMessage(texts.processing), token);
     later(PIN_DONE_AT, listener::onAuthorizing, token);
     if (outcome == MagicAmountRules.Outcome.TIMEOUT) {
       return; // The host never answers; the transaction stays open until aborted.
     }
-    later(REMOVE_CARD_AT, () -> listener.onDisplayMessage(TEXT_REMOVE_CARD), token);
+    later(REMOVE_CARD_AT, () -> listener.onDisplayMessage(texts.removeCard), token);
     if (outcome == MagicAmountRules.Outcome.INSUFFICIENT_FUNDS) {
       finishAt(
           RESULT_AT, token, () -> listener.onDeclined(DECLINE_NO_FUNDS, "Insufficient funds"));
@@ -287,7 +329,7 @@ public final class NovaPayFakeSdk {
   }
 
   private void schedulePix(TxnRequest request, TransactionListener listener, int token) {
-    later(0, () -> listener.onDisplayMessage(TEXT_SCAN_QR), token);
+    later(0, () -> listener.onDisplayMessage(displayLanguage.texts.scanQr), token);
     MagicAmountRules.Outcome outcome = MagicAmountRules.outcomeFor(request.amountInCents);
     switch (outcome) {
       case TERMINAL_ERROR:

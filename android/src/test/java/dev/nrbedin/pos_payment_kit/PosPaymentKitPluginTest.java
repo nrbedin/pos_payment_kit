@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.core.GatewayFactory;
 import dev.nrbedin.pos_payment_kit.core.GatewayType;
 import dev.nrbedin.pos_payment_kit.core.PaymentEvent;
@@ -85,6 +86,29 @@ public class PosPaymentKitPluginTest {
     Map<String, Object> status = successMap(call("getStatus", null));
     assertEquals(true, status.get("initialized"));
     assertEquals("simPay", status.get("gateway"));
+  }
+
+  @Test
+  public void initialize_readsTheLanguage_andDefaultsToPortuguese() {
+    initialize();
+    assertEquals(TerminalLanguage.PT_BR, adapter.language);
+
+    Map<String, Object> args = new HashMap<>();
+    args.put("gateway", "simPay");
+    args.put("terminalId", "T-01");
+    args.put("language", "en");
+    verify(call("initialize", args)).success(null);
+    assertEquals(TerminalLanguage.EN, adapter.language);
+  }
+
+  @Test
+  public void initialize_withAnUnknownLanguage_repliesInvalidArgument() {
+    Map<String, Object> args = new HashMap<>();
+    args.put("gateway", "simPay");
+    args.put("terminalId", "T-01");
+    args.put("language", "fr");
+
+    verify(call("initialize", args)).error(eq("INVALID_ARGUMENT"), anyString(), isNull());
   }
 
   @Test

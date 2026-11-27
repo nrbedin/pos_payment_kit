@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/formatters/money.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/terminal_message.dart';
 import '../checkout_texts.dart';
@@ -28,7 +27,7 @@ class ProcessingView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          formatCents(request.amountInCents),
+          l10n.money(request.amountInCents),
           textAlign: TextAlign.center,
           style: theme.textTheme.displaySmall,
         ),

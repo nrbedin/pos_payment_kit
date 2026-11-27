@@ -4,6 +4,7 @@ import 'domain/payment_event.dart';
 import 'domain/payment_request.dart';
 import 'domain/payment_result.dart';
 import 'domain/pos_payment_exception.dart';
+import 'domain/terminal_language.dart';
 import 'domain/terminal_status.dart';
 import 'platform/pos_payment_kit_platform.dart';
 
@@ -31,12 +32,16 @@ class PosPaymentKit {
   /// Starts [gateway] for the terminal [terminalId].
   ///
   /// A payment or cancellation that takes longer than [paymentTimeout] ends
-  /// with a timeout. Calling it again replaces the gateway in use; while an
-  /// operation runs it throws `GATEWAY_BUSY`.
+  /// with a timeout. The terminal shows its texts to the customer in
+  /// [language].
+  ///
+  /// Calling it again replaces the gateway in use (also to change the
+  /// language); while an operation runs it throws `GATEWAY_BUSY`.
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
     Duration paymentTimeout = defaultPaymentTimeout,
+    TerminalLanguage language = TerminalLanguage.portugueseBrazil,
   }) async {
     final id = terminalId.trim();
     if (id.isEmpty) {
@@ -50,6 +55,7 @@ class PosPaymentKit {
       gateway: gateway,
       terminalId: id,
       paymentTimeout: paymentTimeout,
+      language: language,
     );
   }
 

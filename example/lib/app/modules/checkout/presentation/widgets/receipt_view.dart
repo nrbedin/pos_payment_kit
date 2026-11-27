@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/formatters/date_time.dart';
-import '../../../../core/formatters/money.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/receipt.dart';
 
@@ -36,7 +34,7 @@ class ReceiptView extends StatelessWidget {
       (l10n.fieldAuthorization, receipt.authorizationCode),
       (l10n.fieldTransaction, receipt.transactionId),
       (l10n.fieldOrder, request.orderId),
-      (l10n.fieldDate, formatDateTime(receipt.approvedAt)),
+      (l10n.fieldDate, l10n.dateTime(receipt.approvedAt)),
     ];
 
     return Column(
@@ -48,7 +46,7 @@ class ReceiptView extends StatelessWidget {
         Text(l10n.receiptApproved,
             textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
         Text(
-          formatCents(request.amountInCents),
+          l10n.money(request.amountInCents),
           textAlign: TextAlign.center,
           style: theme.textTheme.displaySmall,
         ),

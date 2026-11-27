@@ -10,6 +10,7 @@ import dev.nrbedin.pos_payment_kit.core.PaymentEventSink;
 import dev.nrbedin.pos_payment_kit.core.PaymentRequest;
 import dev.nrbedin.pos_payment_kit.core.PaymentResult;
 import dev.nrbedin.pos_payment_kit.core.PosException;
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.gateways.novapay.NovaPayFakeSdk.NovaError;
 import dev.nrbedin.pos_payment_kit.gateways.novapay.NovaPayFakeSdk.Receipt;
 import dev.nrbedin.pos_payment_kit.gateways.novapay.NovaPayFakeSdk.TxnType;
@@ -32,7 +33,11 @@ public final class NovaPayAdapter implements GatewayAdapter {
   }
 
   @Override
-  public void initialize(@NonNull String terminalId, @NonNull PaymentCallback<Void> callback) {
+  public void initialize(
+      @NonNull String terminalId,
+      @NonNull TerminalLanguage language,
+      @NonNull PaymentCallback<Void> callback) {
+    sdk.setDisplayLanguage(displayLanguageOf(language));
     sdk.connect(
         terminalId,
         new NovaPayFakeSdk.ConnectListener() {
@@ -128,6 +133,17 @@ public final class NovaPayAdapter implements GatewayAdapter {
   @Override
   public void dispose() {
     sdk.release();
+  }
+
+  /** The plugin's language in the SDK's own type. */
+  static NovaPayFakeSdk.DisplayLanguage displayLanguageOf(TerminalLanguage language) {
+    switch (language) {
+      case EN:
+        return NovaPayFakeSdk.DisplayLanguage.ENGLISH;
+      case PT_BR:
+      default:
+        return NovaPayFakeSdk.DisplayLanguage.PORTUGUESE;
+    }
   }
 
   private static TxnType typeOf(PaymentRequest request) {

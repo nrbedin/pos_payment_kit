@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/domain/payment_method.dart';
-import '../../../../core/formatters/money.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../checkout_texts.dart';
 import '../mobx/checkout_state.dart';
@@ -78,7 +77,7 @@ class _PaymentFormState extends State<PaymentForm> {
       );
 
   void _fill(MagicAmount magic) =>
-      setState(() => _amount.text = formatCentsForInput(magic.cents));
+      setState(() => _amount.text = context.l10n.amountInput(magic.cents));
 
   @override
   Widget build(BuildContext context) {

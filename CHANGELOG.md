@@ -6,7 +6,8 @@ First release.
 
 ### Plugin (Dart)
 
-- `PosPaymentKit` facade: `initialize` (with `paymentTimeout`), `pay`,
+- `PosPaymentKit` facade: `initialize` (with `paymentTimeout` and the
+  terminal display `language`, `pt-BR` or `en`), `pay`,
   `cancel`, `getStatus`, `events` and `dispose`.
 - Domain:
   - `GatewayType`, `PaymentMethod`, `PaymentRequest` (with validation);
@@ -28,15 +29,18 @@ First release.
 - `GatewayAdapter`, `GatewayFactory`, normalized `ErrorCode`,
   `MagicAmountRules`, `PanMasker` and `PosLog`.
 - **SimPay** adapter: a simulated blocking SDK, run on a background executor.
-- **NovaPay** adapter: a simulated listener SDK with live screen messages
-  (in Portuguese, like a Brazilian terminal).
+- **NovaPay** adapter: a simulated listener SDK with live screen messages in
+  Portuguese or English (`TerminalLanguage`, mapped to the SDK's own
+  `DisplayLanguage`).
 
 ### Example app (`pos_checkout_demo`)
 
 - flutter_modular 6.3.4 and MobX. `CoreModule` exports the shared
   dependencies.
-- UI in Brazilian Portuguese with Flutter's localizations (`app_pt.arb`);
-  code in English. Brazilian amount and date formats.
+- UI in Portuguese or English with Flutter's localizations (`app_pt.arb`,
+  `app_en.arb`); code in English. A language button switches the app and
+  the terminal display; the choice is saved. Amounts are always in reais,
+  with the separators of the language.
 - **Checkout:** form with magic amount shortcuts, live terminal messages with
   the back button blocked, receipt or error with "Try again".
 - **Transactions:** local history (shared_preferences), detail and

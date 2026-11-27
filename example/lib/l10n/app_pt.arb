@@ -3,6 +3,8 @@
 
   "appTitle": "POS Checkout Demo",
 
+  "languageTooltip": "Idioma",
+
   "methodCredit": "Crédito",
   "methodDebit": "Débito",
   "methodVoucher": "Vale-refeição",

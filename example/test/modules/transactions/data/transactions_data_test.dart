@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_checkout_demo/app/core/data/app_language_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/models/transaction_record_model.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
@@ -58,7 +59,10 @@ void main() {
       addTearDown(platform.close);
       final kit = pos.PosPaymentKit(platform: platform);
       final datasource = PosCancellationDatasource(
-          kit, TerminalDatasource(kit, TerminalSettingsStorage()));
+        kit,
+        TerminalDatasource(
+            kit, TerminalSettingsStorage(), AppLanguageStorage()),
+      );
 
       final result = await datasource.cancel('NP-404');
 

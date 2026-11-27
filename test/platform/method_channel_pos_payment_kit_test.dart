@@ -47,7 +47,7 @@ void main() {
         'dev.nrbedin/pos_payment_kit/events');
   });
 
-  test('initialize sends the gateway, the terminal id and the timeout',
+  test('initialize sends the gateway, terminal id, timeout and language',
       () async {
     answer((_) => null);
 
@@ -55,6 +55,7 @@ void main() {
       gateway: GatewayType.novaPay,
       terminalId: 'T-01',
       paymentTimeout: const Duration(seconds: 20),
+      language: TerminalLanguage.english,
     );
 
     expect(calls.single.method, 'initialize');
@@ -62,6 +63,7 @@ void main() {
       'gateway': 'novaPay',
       'terminalId': 'T-01',
       'timeoutMs': 20000,
+      'language': 'en',
     });
   });
 

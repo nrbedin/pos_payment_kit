@@ -1,4 +1,3 @@
-import '../../../core/formatters/money.dart';
 import '../../../core/l10n/l10n.dart';
 import '../domain/entities/terminal_message.dart';
 import '../domain/enums/rejection_reason.dart';
@@ -10,8 +9,8 @@ import 'mobx/checkout_state.dart';
 extension CheckoutTexts on AppLocalizations {
   String formError(PaymentFormError error) => switch (error) {
         PaymentFormError.invalidAmount => formErrorInvalidAmount,
-        PaymentFormError.amountTooHigh => formErrorAmountTooHigh(
-            formatCents(CheckoutController.maxAmountInCents)),
+        PaymentFormError.amountTooHigh =>
+          formErrorAmountTooHigh(money(CheckoutController.maxAmountInCents)),
         PaymentFormError.installmentsNotAllowed => formErrorInstallments,
       };
 

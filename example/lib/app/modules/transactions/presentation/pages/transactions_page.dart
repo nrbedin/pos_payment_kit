@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../core/formatters/date_time.dart';
-import '../../../../core/formatters/money.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/transaction.dart';
 import '../controller/transactions_controller.dart';
@@ -63,10 +61,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   final transaction = transactions[index];
                   return ListTile(
                     key: Key('transaction-${transaction.id}'),
-                    title: Text(formatCents(transaction.amountInCents)),
+                    title: Text(l10n.money(transaction.amountInCents)),
                     subtitle: Text(
                       '${l10n.paymentMethod(transaction.method)} · '
-                      '${formatDateTime(transaction.approvedAt)}',
+                      '${l10n.dateTime(transaction.approvedAt)}',
                     ),
                     trailing: StatusChip(transaction.status),
                     onTap: () => _open(transaction),

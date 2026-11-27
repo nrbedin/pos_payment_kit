@@ -39,7 +39,7 @@ public class TerminalSessionTest {
 
   private FakeAdapter initialize() throws PosException {
     Recorder<Void> done = new Recorder<>();
-    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, done);
+    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.PT_BR, done);
     assertEquals(1, done.values.size());
     return created.get(created.size() - 1);
   }
@@ -66,11 +66,18 @@ public class TerminalSessionTest {
   }
 
   @Test
+  public void initialize_passesTheLanguageToTheAdapter() throws PosException {
+    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.EN, new Recorder<>());
+
+    assertEquals(TerminalLanguage.EN, created.get(0).language);
+  }
+
+  @Test
   public void initialize_withAGatewayThatIsNotAvailable_throwsUnknownGateway() {
     PosException error =
         assertThrows(
             PosException.class,
-            () -> session.initialize(GatewayType.NOVA_PAY, "T-01", TIMEOUT_MS, new Recorder<>()));
+            () -> session.initialize(GatewayType.NOVA_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.PT_BR, new Recorder<>()));
     assertEquals(ErrorCode.UNKNOWN_GATEWAY, error.getCode());
   }
 
@@ -84,7 +91,7 @@ public class TerminalSessionTest {
     session = new TerminalSession(new GatewayFactory(providers), scheduler, events::add);
     Recorder<Void> done = new Recorder<>();
 
-    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, done);
+    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.PT_BR, done);
 
     assertEquals(ErrorCode.TERMINAL_ERROR, done.errors.get(0).getCode());
     assertEquals(1, failing.disposeCount);
@@ -107,12 +114,12 @@ public class TerminalSessionTest {
     slow.answerInitializeAtOnce = false;
     providers.put(GatewayType.SIM_PAY, () -> slow);
     session = new TerminalSession(new GatewayFactory(providers), scheduler, events::add);
-    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, new Recorder<>());
+    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.PT_BR, new Recorder<>());
 
     PosException error =
         assertThrows(
             PosException.class,
-            () -> session.initialize(GatewayType.SIM_PAY, "T-02", TIMEOUT_MS, new Recorder<>()));
+            () -> session.initialize(GatewayType.SIM_PAY, "T-02", TIMEOUT_MS, TerminalLanguage.PT_BR, new Recorder<>()));
     assertEquals(ErrorCode.GATEWAY_BUSY, error.getCode());
     assertEquals(true, session.getStatus().get("busy"));
   }
@@ -284,7 +291,7 @@ public class TerminalSessionTest {
     providers.put(GatewayType.SIM_PAY, () -> slow);
     session = new TerminalSession(new GatewayFactory(providers), scheduler, events::add);
     Recorder<Void> done = new Recorder<>();
-    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, done);
+    session.initialize(GatewayType.SIM_PAY, "T-01", TIMEOUT_MS, TerminalLanguage.PT_BR, done);
 
     session.dispose();
     slow.initializeCallback.onSuccess(null);

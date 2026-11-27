@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_checkout_demo/app/core/data/app_language_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
@@ -182,7 +183,10 @@ void main() {
       platform = FakePosPlatform(stepDelay: Duration.zero);
       final kit = pos.PosPaymentKit(platform: platform);
       datasource = PosPaymentDatasource(
-          kit, TerminalDatasource(kit, TerminalSettingsStorage()));
+        kit,
+        TerminalDatasource(
+            kit, TerminalSettingsStorage(), AppLanguageStorage()),
+      );
     });
 
     tearDown(() => platform.close());
@@ -227,6 +231,7 @@ void main() {
         TerminalDatasource(
           pos.PosPaymentKit(platform: FakePosPlatform()),
           TerminalSettingsStorage(),
+          AppLanguageStorage(),
         ),
       );
     });

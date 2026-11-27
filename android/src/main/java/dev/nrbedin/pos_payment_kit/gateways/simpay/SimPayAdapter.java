@@ -10,6 +10,7 @@ import dev.nrbedin.pos_payment_kit.core.PaymentEventSink;
 import dev.nrbedin.pos_payment_kit.core.PaymentRequest;
 import dev.nrbedin.pos_payment_kit.core.PaymentResult;
 import dev.nrbedin.pos_payment_kit.core.PosException;
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.gateways.simpay.SimPayFakeSdk.SaleResponse;
 import dev.nrbedin.pos_payment_kit.util.PanMasker;
 import dev.nrbedin.pos_payment_kit.util.PosLog;
@@ -35,8 +36,12 @@ public final class SimPayAdapter implements GatewayAdapter {
     this.executor = executor;
   }
 
+  /** SimPay has no screen texts, so {@code language} is not used. */
   @Override
-  public void initialize(@NonNull String terminalId, @NonNull PaymentCallback<Void> callback) {
+  public void initialize(
+      @NonNull String terminalId,
+      @NonNull TerminalLanguage language,
+      @NonNull PaymentCallback<Void> callback) {
     run(
         callback,
         () -> {

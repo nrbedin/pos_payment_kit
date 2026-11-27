@@ -1,9 +1,12 @@
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart';
 
+import 'data/app_language_storage.dart';
 import 'data/terminal_datasource.dart';
 import 'data/terminal_settings_storage.dart';
 import 'data/transactions_local_datasource.dart';
+import 'language/language_controller.dart';
+import 'language/language_store.dart';
 
 /// Dependencies shared by every feature module.
 ///
@@ -22,8 +25,11 @@ class CoreModule extends Module {
     // the optional `platform` parameter.
     i.addSingleton<PosPaymentKit>(() => PosPaymentKit());
     i.addSingleton<TerminalSettingsStorage>(TerminalSettingsStorage.new);
+    i.addSingleton<AppLanguageStorage>(AppLanguageStorage.new);
     i.addSingleton<TerminalDatasource>(TerminalDatasource.new);
     i.addSingleton<TransactionsLocalDatasource>(
         TransactionsLocalDatasource.new);
+    i.addSingleton<LanguageStore>(LanguageStore.new);
+    i.addSingleton<LanguageController>(LanguageController.new);
   }
 }

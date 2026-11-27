@@ -10,6 +10,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'POS Checkout Demo';
 
   @override
+  String get languageTooltip => 'Idioma';
+
+  @override
   String get methodCredit => 'Crédito';
 
   @override
