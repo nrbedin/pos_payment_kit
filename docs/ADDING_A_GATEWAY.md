@@ -179,9 +179,10 @@ so the new one appears there.
 
 ## 7. Document it
 
-- Add a row to the **Gateways** table in the README.
-- If the SDK needs a permission, a service or a dependency, list it in the
-  README too.
+- Add a row to the **Gateways** table in both READMEs: `README.md`
+  (Portuguese) and `README.en.md` (English).
+- If the SDK needs a permission, a service or a dependency, list it in both
+  READMEs too.
 - Add an entry to `CHANGELOG.md`.
 
 Run `make check` before opening the pull request.
