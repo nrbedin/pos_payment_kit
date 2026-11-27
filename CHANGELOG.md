@@ -47,6 +47,10 @@ First release.
   cancellation.
 - **Settings:** gateway, terminal id and timeout. Applying calls `dispose` and
   `initialize`; the settings are saved.
+- Brand icon and splash (a POS terminal with "nrbedin" on the screen):
+  adaptive icon with a themed (monochrome) layer, Android 12+ splash and the
+  older splash, all vectors generated from `example/brand/draw.py`
+  (`make app-brand`). The Material theme uses the same teal and coral.
 
 ### Tooling
 

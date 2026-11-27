@@ -21,7 +21,7 @@ ANDROID_ENV := GRADLE_OPTS="-Dorg.gradle.java.home=$(ANDROID_JDK)"
 .DEFAULT_GOAL := help
 .PHONY: help setup deps codegen check-codegen format check-format analyze \
 	test test-app check-android-jdk test-android check \
-	app-run app-release-apk app-install-apk clean
+	app-run app-release-apk app-install-apk app-brand clean
 
 help: ## List the commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -98,6 +98,9 @@ app-release-apk: check-android-jdk ## Build the release APK (signed with the deb
 
 app-install-apk: app-release-apk ## Build and install the release APK on the connected device
 	cd $(APP_DIR) && $(ANDROID_ENV) $(FLUTTER) install --release
+
+app-brand: ## Regenerate the app icon and splash from example/brand/draw.py (macOS)
+	$(APP_DIR)/brand/generate.sh
 
 clean: ## Delete build outputs
 	$(FLUTTER) clean
