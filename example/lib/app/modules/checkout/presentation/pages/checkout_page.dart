@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/enums/rejection_reason.dart';
+import '../checkout_texts.dart';
 import '../controller/checkout_controller.dart';
 import '../mobx/checkout_state.dart';
 import '../widgets/outcome_view.dart';
@@ -34,6 +36,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    final l10n = context.l10n;
     return Observer(
       builder: (_) {
         final state = controller.store.state;
@@ -49,13 +52,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 if (!controller.store.isProcessing) ...[
                   IconButton(
                     key: const Key('open-history'),
-                    tooltip: 'Transactions',
+                    tooltip: l10n.checkoutHistoryTooltip,
                     onPressed: () => Modular.to.pushNamed('/transactions/'),
                     icon: const Icon(Icons.receipt_long),
                   ),
                   IconButton(
                     key: const Key('open-settings'),
-                    tooltip: 'Settings',
+                    tooltip: l10n.checkoutSettingsTooltip,
                     onPressed: () => Modular.to.pushNamed('/settings/'),
                     icon: const Icon(Icons.settings),
                   ),
@@ -84,25 +87,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           receipt: receipt,
                           onNewPayment: controller.newPayment,
                         ),
-                      PaymentNotApproved(
-                        :final reason,
-                        :final message,
-                      ) =>
-                        OutcomeView(
+                      PaymentNotApproved(:final reason) => OutcomeView(
                           key: const Key('not-approved'),
                           icon: _iconFor(reason),
-                          title: reason.title,
-                          subtitle: reason.description,
-                          detail: message,
+                          title: l10n.rejectionTitle(reason),
+                          subtitle: l10n.rejectionText(reason),
                           onRetry: controller.retry,
                           onNewPayment: controller.newPayment,
                         ),
-                      CheckoutFailed(:final message, :final canRetry) =>
+                      CheckoutFailed(:final failure, :final canRetry) =>
                         OutcomeView(
                           key: const Key('failed'),
                           icon: Icons.error_outline,
-                          title: 'Payment did not start',
-                          subtitle: message,
+                          title: l10n.failedTitle,
+                          subtitle: l10n.checkoutFailure(failure),
                           onRetry: canRetry ? controller.retry : null,
                           onNewPayment: controller.newPayment,
                         ),

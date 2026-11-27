@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_checkout_demo/app/core/domain/payment_method.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/checkout_request.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/payment_outcome.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/receipt.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/terminal_message.dart';
-import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/payment_method.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/rejection_reason.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/exceptions/checkout_exception.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/repositories/checkout_repository.dart';
@@ -23,9 +23,9 @@ class _NovaPayLikeRepository implements CheckoutRepository {
   CheckoutException? error;
 
   static const timeline = [
-    (TerminalMessageKind.display, 'Insert or tap the card'),
+    (TerminalMessageKind.display, 'Insira ou aproxime o cartão'),
     (TerminalMessageKind.cardRead, 'Chip'),
-    (TerminalMessageKind.display, 'Enter the PIN'),
+    (TerminalMessageKind.display, 'Digite a senha'),
     (TerminalMessageKind.processing, null),
   ];
 
@@ -86,7 +86,7 @@ void main() {
   });
 
   group('form validation', () {
-    Future<String?> errorFor(String amount,
+    Future<PaymentFormError?> errorFor(String amount,
         {PaymentMethod method = PaymentMethod.debit,
         int installments = 1}) async {
       await controller.submit(
@@ -95,18 +95,25 @@ void main() {
     }
 
     test('rejects empty, zero and invalid amounts', () async {
-      expect(await errorFor(''), 'Enter an amount above zero.');
-      expect(await errorFor('0'), 'Enter an amount above zero.');
-      expect(await errorFor('abc'), 'Enter an amount above zero.');
+      expect(await errorFor(''), PaymentFormError.invalidAmount);
+      expect(await errorFor('0'), PaymentFormError.invalidAmount);
+      expect(await errorFor('abc'), PaymentFormError.invalidAmount);
+    });
+
+    test('accepts the Brazilian format', () async {
+      await controller.submit(
+          amountText: '1.234,56', method: PaymentMethod.pix);
+
+      expect(repository.requests.single.amountInCents, 123456);
     });
 
     test('rejects amounts above the limit', () async {
-      expect(await errorFor('100000.01'), contains('highest amount'));
+      expect(await errorFor('100.000,01'), PaymentFormError.amountTooHigh);
     });
 
     test('rejects installments on debit', () async {
       expect(await errorFor('10', installments: 3),
-          'Debit payments cannot have installments.');
+          PaymentFormError.installmentsNotAllowed);
       expect(repository.requests, isEmpty);
     });
   });
@@ -128,11 +135,11 @@ void main() {
 
       async.elapse(const Duration(seconds: 1));
       expect((store.state as ProcessingPayment).screenText,
-          'Insert or tap the card');
+          'Insira ou aproxime o cartão');
 
       async.elapse(const Duration(seconds: 2));
       final afterPin = store.state as ProcessingPayment;
-      expect(afterPin.screenText, 'Enter the PIN');
+      expect(afterPin.screenText, 'Digite a senha');
       expect(afterPin.messages.map((m) => m.kind), [
         TerminalMessageKind.display,
         TerminalMessageKind.cardRead,
@@ -180,7 +187,6 @@ void main() {
 
       final rejected = store.state as PaymentNotApproved;
       expect(rejected.reason, RejectionReason.insufficientFunds);
-      expect(rejected.message, 'Insufficient funds');
 
       repository.outcome = null;
       unawaited(controller.retry());
@@ -197,19 +203,18 @@ void main() {
   });
 
   test('a CheckoutException shows the failure and keeps the request', () async {
-    repository.error = const CheckoutException('The terminal is busy.');
+    repository.error = const CheckoutException(CheckoutFailure.busy);
 
     await controller.submit(amountText: '10', method: PaymentMethod.debit);
 
     final failed = store.state as CheckoutFailed;
-    expect(failed.message, 'The terminal is busy.');
+    expect(failed.failure, CheckoutFailure.busy);
     expect(failed.canRetry, isTrue);
     expect(failed.request.amountInCents, 1000);
   });
 
   test('retry does nothing when the failure cannot be retried', () async {
-    repository.error =
-        const CheckoutException('Invalid payment', canRetry: false);
+    repository.error = const CheckoutException(CheckoutFailure.invalidPayment);
     await controller.submit(amountText: '10', method: PaymentMethod.debit);
 
     await controller.retry();

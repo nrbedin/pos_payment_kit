@@ -1,0 +1,10 @@
+# Flutter gen-l10n: the UI texts live in lib/l10n/app_pt.arb (Brazilian
+# Portuguese). Keys are in English; the generated code is committed and CI
+# checks that it is up to date, like the MobX code.
+arb-dir: lib/l10n
+template-arb-file: app_pt.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+synthetic-package: false
+nullable-getter: false

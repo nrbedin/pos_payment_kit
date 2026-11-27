@@ -46,12 +46,13 @@ public final class NovaPayFakeSdk {
 
   public static final String VOID_ALREADY_VOIDED = "ALREADY_VOIDED";
 
-  // Texts the terminal shows.
-  public static final String TEXT_INSERT_CARD = "Insert or tap the card";
-  public static final String TEXT_ENTER_PIN = "Enter the PIN";
-  public static final String TEXT_PROCESSING = "Processing...";
-  public static final String TEXT_REMOVE_CARD = "Remove the card";
-  public static final String TEXT_SCAN_QR = "Scan the QR code on the terminal";
+  // Texts the terminal shows to the customer. The simulated terminal is a
+  // Brazilian one, so they are in Portuguese, like on a real POS in Brazil.
+  public static final String TEXT_INSERT_CARD = "Insira ou aproxime o cartão";
+  public static final String TEXT_ENTER_PIN = "Digite a senha";
+  public static final String TEXT_PROCESSING = "Processando...";
+  public static final String TEXT_REMOVE_CARD = "Retire o cartão";
+  public static final String TEXT_SCAN_QR = "Leia o QR Code no terminal";
 
   /** Test card number returned by the simulated reader. The adapter must mask it. */
   static final String TEST_PAN = "5105105105105100";

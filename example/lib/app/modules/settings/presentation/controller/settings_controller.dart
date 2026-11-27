@@ -54,8 +54,7 @@ class SettingsController {
     if (store.isApplying) return;
     final terminalId = terminalIdText.trim().toUpperCase();
     if (!_terminalIdPattern.hasMatch(terminalId)) {
-      store.setApply(const ApplyFailed(
-          'The terminal id takes 3 to 20 letters, digits or dashes.'));
+      store.setApply(const ApplyFailed(SettingsFailure.invalidTerminalId));
       return;
     }
     final target = TerminalSettings(
@@ -70,7 +69,7 @@ class SettingsController {
         ..setLoad(SettingsLoaded(target))
         ..setApply(Applied(target));
     } on SettingsException catch (error) {
-      store.setApply(ApplyFailed(error.message));
+      store.setApply(ApplyFailed(error.failure));
       await refreshStatus();
     }
   }

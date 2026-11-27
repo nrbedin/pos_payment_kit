@@ -1,4 +1,4 @@
-/// Formats cents as Brazilian reais in English notation: `R$ 1,234.56`.
+/// Formats cents as Brazilian reais: `R$ 1.234,56`.
 String formatCents(int cents) {
   final sign = cents < 0 ? '-' : '';
   final absolute = cents.abs();
@@ -6,16 +6,30 @@ String formatCents(int cents) {
   final fraction = (absolute % 100).toString().padLeft(2, '0');
   final grouped = StringBuffer();
   for (var i = 0; i < whole.length; i++) {
-    if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
+    if (i > 0 && (whole.length - i) % 3 == 0) grouped.write('.');
     grouped.write(whole[i]);
   }
-  return '${sign}R\$ $grouped.$fraction';
+  return '${sign}R\$ $grouped,$fraction';
 }
 
-/// Reads an amount typed by the operator, such as `25.90`, `25,90` or `25`,
-/// and returns it in cents. Returns null when the text is not an amount.
+/// Formats cents for the amount field, without the currency: `1234,56`.
+String formatCentsForInput(int cents) =>
+    '${cents ~/ 100},${(cents % 100).toString().padLeft(2, '0')}';
+
+/// Reads an amount typed by the operator and returns it in cents, or null
+/// when the text is not an amount.
+///
+/// Accepts the Brazilian format (`1.234,56`, `25,90`), a dot as the decimal
+/// separator (`25.90`) and whole amounts (`25`).
 int? parseAmountToCents(String text) {
-  final clean = text.trim().replaceAll('R\$', '').trim().replaceAll(',', '.');
+  var clean = text.trim().replaceAll('R\$', '').trim();
+  if (clean.contains(',')) {
+    // Brazilian format: dots group thousands, the comma marks the cents.
+    if (!RegExp(r'^\d{1,3}(\.\d{3})*,\d{1,2}$|^\d+,\d{1,2}$').hasMatch(clean)) {
+      return null;
+    }
+    clean = clean.replaceAll('.', '').replaceAll(',', '.');
+  }
   final match = RegExp(r'^(\d{1,9})(?:\.(\d{1,2}))?$').firstMatch(clean);
   if (match == null) return null;
   final whole = int.parse(match.group(1)!);

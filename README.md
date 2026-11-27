@@ -18,8 +18,9 @@ pick by configuration, so the Flutter app never knows which SDK runs below it.
   styles, to show the normalization:
   - **SimPay** has a blocking SDK, which the adapter runs on a background thread.
   - **NovaPay** has a listener SDK with live screen messages.
-- **Live terminal messages** through an `EventChannel` ("Insert or tap the
-  card", "Enter the PIN", "Remove the card"...).
+- **Live terminal messages** through an `EventChannel` ("Insira ou aproxime
+  o cartão", "Digite a senha", "Retire o cartão"...). The simulated NovaPay
+  terminal is a Brazilian one, so its screen texts are in Portuguese.
 - **Shared native rules**, the same for every gateway:
   - one operation at a time;
   - a configurable timeout that aborts the SDK;
@@ -88,11 +89,11 @@ sequenceDiagram
   Session->>Session: busy = true, start timeout
   Session->>Adapter: pay(request, events, callback)
   Adapter->>SDK: startTransaction(listener)
-  SDK-->>Adapter: onDisplayMessage("Insert or tap the card")
+  SDK-->>Adapter: onDisplayMessage("Insira ou aproxime o cartão")
   Adapter-->>Session: display event (SDK thread)
   Session-->>Plugin: post to the main thread
   Plugin-->>UI: EventChannel {type: display}
-  SDK-->>Adapter: onCardDetected, "Enter the PIN", onAuthorizing...
+  SDK-->>Adapter: onCardDetected, "Digite a senha", onAuthorizing...
   Adapter-->>UI: cardRead / display / processing events
   SDK-->>Adapter: onApproved(receipt with full PAN)
   Adapter-->>Session: PaymentResult.approved(masked PAN)
@@ -221,7 +222,8 @@ The simulated gateways pick the outcome from the cents of the amount:
 
 `example/` (`pos_checkout_demo`) is a POS checkout for "Café Aurora", built
 with flutter_modular 6 and MobX. Only the `data/` layer of each module knows
-the plugin. See [example/README.md](example/README.md) for its structure and
+the plugin. The code is in English; the UI is in Brazilian Portuguese, through
+Flutter's localizations (`lib/l10n/app_pt.arb`). See [example/README.md](example/README.md) for its structure and
 flows:
 
 - **Checkout:** amount, method, installments and magic amount shortcuts. The
@@ -243,7 +245,7 @@ make app-release-apk  # release APK (signed with the debug key)
 |---|---|---|
 | `test/` | Dart: domain, mappers, method and event channels (mocked native side), facade (fake platform) | 53 |
 | `android/src/test/` | JUnit 4: session rules (fake scheduler with a manual clock), DTOs, factory, magic amounts, PAN masking, both adapters and fake SDKs, plugin method calls | 75 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform | 73 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform | 74 |
 | `example/integration_test/` | Both real gateways end to end, on a device | — |
 
 ```sh

@@ -34,14 +34,4 @@ class TerminalMessage {
 
   /// Order of the payment that sent it.
   final String? orderId;
-
-  /// Text to show for this message.
-  String get label =>
-      text ??
-      switch (kind) {
-        TerminalMessageKind.display => '',
-        TerminalMessageKind.cardRead => 'Card read',
-        TerminalMessageKind.processing => 'Authorizing...',
-        TerminalMessageKind.finished => 'Finished',
-      };
 }

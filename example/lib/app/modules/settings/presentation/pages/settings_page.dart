@@ -3,8 +3,10 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../core/domain/terminal_settings.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../controller/settings_controller.dart';
 import '../mobx/settings_state.dart';
+import '../settings_texts.dart';
 
 /// Terminal settings: gateway, terminal id and payment timeout.
 class SettingsPage extends StatefulWidget {
@@ -33,7 +35,7 @@ class _SettingsPageState extends State<SettingsPage> {
         canPop: !store.isApplying,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Settings'),
+            title: Text(context.l10n.settingsTitle),
             automaticallyImplyLeading: !store.isApplying,
           ),
           body: switch (store.load) {
@@ -91,6 +93,7 @@ class _SettingsFormState extends State<_SettingsForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final store = widget.controller.store;
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -104,10 +107,10 @@ class _SettingsFormState extends State<_SettingsForm> {
                     ? Icons.point_of_sale
                     : Icons.power_settings_new,
               ),
-              title: const Text('Terminal'),
-              subtitle: Text(store.status?.label ?? 'Unknown'),
+              title: Text(l10n.terminalCardTitle),
+              subtitle: Text(l10n.terminalStatus(store.status)),
               trailing: IconButton(
-                tooltip: 'Refresh',
+                tooltip: l10n.refreshTooltip,
                 onPressed: widget.controller.refreshStatus,
                 icon: const Icon(Icons.refresh),
               ),
@@ -115,7 +118,7 @@ class _SettingsFormState extends State<_SettingsForm> {
           ),
         ),
         const SizedBox(height: 24),
-        Text('Gateway', style: theme.textTheme.titleSmall),
+        Text(l10n.gatewayTitle, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         SegmentedButton<Gateway>(
           segments: [
@@ -132,14 +135,7 @@ class _SettingsFormState extends State<_SettingsForm> {
         ),
         const SizedBox(height: 8),
         Text(
-          switch (_gateway) {
-            Gateway.simPay =>
-              'Blocking SDK, run on a background thread. One "processing" '
-                  'message per payment.',
-            Gateway.novaPay =>
-              'Callback SDK with live screen messages: insert the card, '
-                  'enter the PIN, remove the card.',
-          },
+          l10n.gatewayDescription(_gateway),
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 24),
@@ -147,24 +143,24 @@ class _SettingsFormState extends State<_SettingsForm> {
           key: const Key('terminal-id'),
           controller: _terminalId,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(
-            labelText: 'Terminal id',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.terminalIdLabel,
+            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<Duration>(
           key: const Key('timeout'),
           value: _timeout,
-          decoration: const InputDecoration(
-            labelText: 'Payment timeout',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.timeoutLabel,
+            border: const OutlineInputBorder(),
           ),
           items: [
             for (final timeout in SettingsController.timeouts)
               DropdownMenuItem(
                 value: timeout,
-                child: Text('${timeout.inSeconds} seconds'),
+                child: Text(l10n.timeoutOption(timeout.inSeconds)),
               ),
           ],
           onChanged: (value) => setState(() => _timeout = value ?? _timeout),
@@ -183,24 +179,23 @@ class _SettingsFormState extends State<_SettingsForm> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                      text: 'Restarting the terminal with '
-                          '${target.gateway.label}...',
+                      text: l10n.applying(target.gateway.label),
                     ),
                   ],
                 Applied(:final settings) => [
                     _Note(
                       key: const Key('applied'),
                       icon: const Icon(Icons.check_circle_outline),
-                      text: '${settings.gateway.label} is ready on '
-                          '${settings.terminalId}.',
+                      text: l10n.applied(
+                          settings.gateway.label, settings.terminalId),
                     ),
                   ],
-                ApplyFailed(:final message) => [
+                ApplyFailed(:final failure) => [
                     _Note(
                       key: const Key('apply-failed'),
                       icon: Icon(Icons.error_outline,
                           color: theme.colorScheme.error),
-                      text: message,
+                      text: l10n.settingsFailure(failure),
                     ),
                   ],
               },
@@ -210,7 +205,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                 onPressed: store.isApplying ? null : _apply,
                 style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52)),
-                child: const Text('Apply'),
+                child: Text(l10n.applyButton),
               ),
             ],
           ),

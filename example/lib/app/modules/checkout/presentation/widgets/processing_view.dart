@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatters/money.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/terminal_message.dart';
+import '../checkout_texts.dart';
 import '../mobx/checkout_state.dart';
 
 /// The payment runs: shows what the terminal shows, live.
@@ -16,6 +18,7 @@ class ProcessingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = context.l10n;
     final request = state.request;
     final steps = state.messages
         .where((m) => m.kind != TerminalMessageKind.display)
@@ -30,9 +33,8 @@ class ProcessingView extends StatelessWidget {
           style: theme.textTheme.displaySmall,
         ),
         Text(
-          request.installments > 1
-              ? '${request.method.label} · ${request.installments}x'
-              : request.method.label,
+          l10n.paymentMethodWithInstallments(
+              request.method, request.installments),
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium,
         ),
@@ -47,7 +49,7 @@ class ProcessingView extends StatelessWidget {
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: Text(
-              state.screenText ?? 'Connecting to the terminal...',
+              state.screenText ?? l10n.processingConnecting,
               key: ValueKey(state.screenText),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge
@@ -62,12 +64,11 @@ class ProcessingView extends StatelessWidget {
           ListTile(
             dense: true,
             leading: const Icon(Icons.check_circle_outline),
-            title: Text(step.label),
+            title: Text(l10n.terminalStep(step)),
           ),
         const SizedBox(height: 8),
         Text(
-          'Follow the instructions on the terminal. '
-          'Do not leave this screen.',
+          l10n.processingHint,
           key: const Key('processing-hint'),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall,

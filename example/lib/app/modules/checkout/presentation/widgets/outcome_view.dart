@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
+
 /// A payment that did not go through: icon, title, explanation and actions.
 class OutcomeView extends StatelessWidget {
   /// Creates the view.
@@ -9,16 +11,12 @@ class OutcomeView extends StatelessWidget {
     required this.subtitle,
     required this.onNewPayment,
     this.onRetry,
-    this.detail,
     super.key,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
-
-  /// Extra text from the terminal, if any.
-  final String? detail;
 
   /// Tries the same payment again. Null hides the button.
   final VoidCallback? onRetry;
@@ -39,11 +37,6 @@ class OutcomeView extends StatelessWidget {
         const SizedBox(height: 8),
         Text(subtitle,
             textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-        if (detail != null) ...[
-          const SizedBox(height: 8),
-          Text('Terminal: $detail',
-              textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
-        ],
         const SizedBox(height: 32),
         if (onRetry != null) ...[
           FilledButton(
@@ -51,7 +44,7 @@ class OutcomeView extends StatelessWidget {
             onPressed: onRetry,
             style:
                 FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: const Text('Try again'),
+            child: Text(context.l10n.retryButton),
           ),
           const SizedBox(height: 8),
         ],
@@ -60,7 +53,7 @@ class OutcomeView extends StatelessWidget {
           onPressed: onNewPayment,
           style:
               OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: const Text('Change payment'),
+          child: Text(context.l10n.changePaymentButton),
         ),
       ],
     );

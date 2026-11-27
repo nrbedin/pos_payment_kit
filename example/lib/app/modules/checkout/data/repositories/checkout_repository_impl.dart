@@ -35,8 +35,8 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     } on PosPaymentException catch (error) {
       throw _toCheckoutException(error);
     } on ArgumentError catch (error) {
-      throw CheckoutException('Invalid payment: ${error.message}',
-          canRetry: false);
+      throw CheckoutException(CheckoutFailure.invalidPayment,
+          detail: '${error.message}');
     }
     if (outcome is ApprovedPayment) await _saveToHistory(outcome.receipt);
     return outcome;
@@ -69,19 +69,16 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   }
 
   static CheckoutException _toCheckoutException(PosPaymentException error) =>
-      switch (error.code) {
-        PosErrorCode.gatewayBusy => const CheckoutException(
-            'The terminal is busy with another operation. Wait a moment.'),
-        PosErrorCode.notInitialized ||
-        PosErrorCode.unknownGateway ||
-        PosErrorCode.terminalError =>
-          const CheckoutException(
-              'The terminal is not ready. Check it in Settings.'),
-        PosErrorCode.invalidArgument => CheckoutException(
-            'Invalid payment: ${error.message ?? 'check the values'}',
-            canRetry: false,
-          ),
-        _ => CheckoutException(
-            'Something went wrong with the terminal (${error.code.code}).'),
-      };
+      CheckoutException(
+        switch (error.code) {
+          PosErrorCode.gatewayBusy => CheckoutFailure.busy,
+          PosErrorCode.notInitialized ||
+          PosErrorCode.unknownGateway ||
+          PosErrorCode.terminalError =>
+            CheckoutFailure.notReady,
+          PosErrorCode.invalidArgument => CheckoutFailure.invalidPayment,
+          _ => CheckoutFailure.unexpected,
+        },
+        detail: '${error.code.code}: ${error.message ?? ''}',
+      );
 }

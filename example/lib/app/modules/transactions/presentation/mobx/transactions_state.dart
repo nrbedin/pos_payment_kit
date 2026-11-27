@@ -25,9 +25,7 @@ final class HistoryEmpty extends HistoryState {
 
 /// The history could not be read.
 final class HistoryFailed extends HistoryState {
-  const HistoryFailed(this.message);
-
-  final String message;
+  const HistoryFailed();
 }
 
 /// States of the detail screen.

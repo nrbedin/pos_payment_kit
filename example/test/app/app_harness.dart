@@ -74,6 +74,13 @@ class AppHarness {
     expect(find.byKey(const Key('amount-field')), findsOneWidget);
   }
 
+  /// Taps the app bar back button. Not `tester.pageBack()`: it looks for
+  /// the English "Back" tooltip, and the app is in Portuguese.
+  Future<void> goBack() async {
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+  }
+
   /// Whether the checkout screen lets the user go back.
   bool get canPop => tester
       .widget<PopScope<Object?>>(find

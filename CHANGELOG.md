@@ -28,12 +28,15 @@ First release.
 - `GatewayAdapter`, `GatewayFactory`, normalized `ErrorCode`,
   `MagicAmountRules`, `PanMasker` and `PosLog`.
 - **SimPay** adapter: a simulated blocking SDK, run on a background executor.
-- **NovaPay** adapter: a simulated listener SDK with live screen messages.
+- **NovaPay** adapter: a simulated listener SDK with live screen messages
+  (in Portuguese, like a Brazilian terminal).
 
 ### Example app (`pos_checkout_demo`)
 
 - flutter_modular 6.3.4 and MobX. `CoreModule` exports the shared
   dependencies.
+- UI in Brazilian Portuguese with Flutter's localizations (`app_pt.arb`);
+  code in English. Brazilian amount and date formats.
 - **Checkout:** form with magic amount shortcuts, live terminal messages with
   the back button blocked, receipt or error with "Try again".
 - **Transactions:** local history (shared_preferences), detail and
@@ -45,7 +48,8 @@ First release.
 
 - Flutter 3.27.1 pinned with FVM. JDK 17 for Gradle.
 - Makefile and GitHub Actions CI: format, analyze, Dart and app tests,
-  JUnit, and a check that the generated MobX code is up to date.
+  JUnit, and a check that the generated code (MobX and localizations) is up
+  to date.
 - `docs/ADDING_A_GATEWAY.md`.
 
 ## 0.1.0-dev

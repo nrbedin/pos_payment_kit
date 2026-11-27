@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/enums/transaction_status.dart';
+import '../transactions_texts.dart';
 
 /// Small label with the status of a transaction.
 class StatusChip extends StatelessWidget {
@@ -28,7 +30,7 @@ class StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.label,
+        context.l10n.transactionStatus(status),
         style: Theme.of(context)
             .textTheme
             .labelMedium

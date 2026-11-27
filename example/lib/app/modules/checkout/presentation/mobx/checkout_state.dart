@@ -2,10 +2,23 @@ import '../../domain/entities/checkout_request.dart';
 import '../../domain/entities/receipt.dart';
 import '../../domain/entities/terminal_message.dart';
 import '../../domain/enums/rejection_reason.dart';
+import '../../domain/exceptions/checkout_exception.dart';
 
 /// States of the checkout screen.
 sealed class CheckoutState {
   const CheckoutState();
+}
+
+/// What is wrong with the form.
+enum PaymentFormError {
+  /// Empty, zero or not an amount.
+  invalidAmount,
+
+  /// Above `CheckoutController.maxAmountInCents`.
+  amountTooHigh,
+
+  /// Installments on a method other than credit.
+  installmentsNotAllowed,
 }
 
 /// The operator is filling in the payment. [error] explains invalid input.
@@ -14,7 +27,7 @@ final class EnteringPayment extends CheckoutState {
   const EnteringPayment({this.error});
 
   /// Error for the form, if any.
-  final String? error;
+  final PaymentFormError? error;
 }
 
 /// The payment runs on the terminal. The operator cannot leave the screen.
@@ -53,37 +66,26 @@ final class ShowingReceipt extends CheckoutState {
 /// The payment ended without approval.
 final class PaymentNotApproved extends CheckoutState {
   /// Creates the state.
-  const PaymentNotApproved({
-    required this.request,
-    required this.reason,
-    this.message,
-  });
+  const PaymentNotApproved({required this.request, required this.reason});
 
   /// Payment that was not approved, to try again.
   final CheckoutRequest request;
 
   /// Why it was not approved.
   final RejectionReason reason;
-
-  /// Message from the terminal, if any.
-  final String? message;
 }
 
 /// The payment could not start or gave no result.
 final class CheckoutFailed extends CheckoutState {
   /// Creates the state.
-  const CheckoutFailed({
-    required this.request,
-    required this.message,
-    required this.canRetry,
-  });
+  const CheckoutFailed({required this.request, required this.failure});
 
   /// Payment that failed.
   final CheckoutRequest request;
 
-  /// Message for the operator.
-  final String message;
+  /// What went wrong.
+  final CheckoutFailure failure;
 
   /// Whether trying again can work.
-  final bool canRetry;
+  bool get canRetry => failure.canRetry;
 }

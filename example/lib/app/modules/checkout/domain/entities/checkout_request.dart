@@ -1,4 +1,4 @@
-import '../enums/payment_method.dart';
+import '../../../../core/domain/payment_method.dart';
 
 /// A payment the operator asked for.
 class CheckoutRequest {

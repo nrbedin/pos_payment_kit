@@ -15,7 +15,7 @@ void main() {
     // The terminal starts on the first payment, so it is not running yet.
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Not started'), findsOneWidget);
+    expect(find.textContaining('Não iniciado'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('terminal-id')))
@@ -32,8 +32,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('applied')), findsOneWidget);
-    expect(find.text('SimPay is ready on CAFE-02.'), findsOneWidget);
-    expect(find.text('SimPay · ready'), findsOneWidget);
+    expect(find.text('SimPay pronto no terminal CAFE-02.'), findsOneWidget);
+    expect(find.text('SimPay · pronto'), findsOneWidget);
     expect(app.platform.initializeCalls.single.gateway, GatewayType.simPay);
     expect(app.platform.initializeCalls.single.terminalId, 'CAFE-02');
     expect(app.platform.disposeCalls, 1);
@@ -49,9 +49,8 @@ void main() {
     expect(app.platform.initializeCalls, hasLength(1));
 
     // Back to the checkout: the payment uses the running terminal.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await app.charge('25.90');
+    await app.goBack();
+    await app.charge('25,90');
     await app.finishPayment();
     expect(find.byKey(const Key('receipt')), findsOneWidget);
     expect(app.platform.initializeCalls, hasLength(1));
