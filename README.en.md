@@ -283,6 +283,17 @@ CI (GitHub Actions) reads the Flutter version from `.fvmrc` and runs
 - **Plugin:** Java 17, AGP 8.7.3.
 - **Example app:** Gradle 8.10.2, Kotlin 2.2.0.
 
+## Author
+
+**Naiara Bedin**: software developer.
+
+- Portfolio: [nrbedin.github.io](https://nrbedin.github.io)
+- LinkedIn: [linkedin.com/in/naiara-bedin](https://www.linkedin.com/in/naiara-bedin)
+- GitHub: [@nrbedin](https://github.com/nrbedin)
+
+Another project: [pix_brcode](https://github.com/nrbedin/pix_brcode), Pix BR
+Code generation and parsing in Dart.
+
 ## License
 
 [MIT](LICENSE)

@@ -286,6 +286,17 @@ O CI (GitHub Actions) lê a versão do Flutter no `.fvmrc` e roda `make deps`,
 - **Plugin:** Java 17, AGP 8.7.3.
 - **App de exemplo:** Gradle 8.10.2, Kotlin 2.2.0.
 
+## Autora
+
+**Naiara Bedin**: desenvolvedora de software.
+
+- Portfólio: [nrbedin.github.io](https://nrbedin.github.io)
+- LinkedIn: [linkedin.com/in/naiara-bedin](https://www.linkedin.com/in/naiara-bedin)
+- GitHub: [@nrbedin](https://github.com/nrbedin)
+
+Outro projeto: [pix_brcode](https://github.com/nrbedin/pix_brcode), geração e
+leitura de BR Code Pix em Dart.
+
 ## Licença
 
 [MIT](LICENSE)
