@@ -4,9 +4,11 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../core/formatters/date_time.dart';
 import '../../../../core/formatters/money.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/transaction.dart';
 import '../controller/transactions_controller.dart';
 import '../mobx/transactions_state.dart';
+import '../transactions_texts.dart';
 import '../widgets/status_chip.dart';
 
 /// Detail of one transaction, with "Cancel transaction".
@@ -30,23 +32,22 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Future<void> _confirmCancel(Transaction transaction) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel this transaction?'),
-        content: Text(
-          '${formatCents(transaction.amountInCents)} goes back to the '
-          'customer. This cannot be undone.',
-        ),
+        title: Text(l10n.cancelDialogTitle),
+        content:
+            Text(l10n.cancelDialogBody(formatCents(transaction.amountInCents))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep it'),
+            child: Text(l10n.cancelDialogKeep),
           ),
           FilledButton(
             key: const Key('confirm-cancel'),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Cancel transaction'),
+            child: Text(l10n.cancelTransactionButton),
           ),
         ],
       ),
@@ -57,20 +58,21 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   @override
   Widget build(BuildContext context) {
     final store = _controller.store;
+    final l10n = context.l10n;
     return Observer(
       // No way back while the terminal cancels.
       builder: (_) => PopScope(
         canPop: !store.isCancelling,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Transaction'),
+            title: Text(l10n.detailTitle),
             automaticallyImplyLeading: !store.isCancelling,
           ),
           body: switch (store.detail) {
             DetailLoading() => const Center(child: CircularProgressIndicator()),
-            DetailNotFound() => const Center(
-                key: Key('detail-not-found'),
-                child: Text('This transaction is not in the history.'),
+            DetailNotFound() => Center(
+                key: const Key('detail-not-found'),
+                child: Text(l10n.detailNotFound),
               ),
             DetailLoaded(:final transaction) => _Detail(
                 transaction: transaction,
@@ -98,22 +100,27 @@ class _Detail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final rows = <(String, String)>[
       (
-        'Method',
-        transaction.installments > 1
-            ? '${transaction.methodLabel} · ${transaction.installments}x'
-            : transaction.methodLabel
+        l10n.fieldMethod,
+        l10n.paymentMethodWithInstallments(
+            transaction.method, transaction.installments),
       ),
-      if (transaction.cardBrand != null) ('Card', transaction.cardBrand!),
-      if (transaction.maskedPan != null) ('Number', transaction.maskedPan!),
-      ('Authorization', transaction.authorizationCode),
-      ('Transaction', transaction.id),
-      ('Order', transaction.orderId),
-      ('Gateway', transaction.gatewayLabel),
-      ('Approved', formatDateTime(transaction.approvedAt)),
+      if (transaction.cardBrand != null)
+        (l10n.fieldCard, transaction.cardBrand!),
+      if (transaction.maskedPan != null)
+        (l10n.fieldNumber, transaction.maskedPan!),
+      (l10n.fieldAuthorization, transaction.authorizationCode),
+      (l10n.fieldTransaction, transaction.id),
+      (l10n.fieldOrder, transaction.orderId),
+      (
+        l10n.fieldGateway,
+        transaction.gateway?.label ?? l10n.statusUnknownGateway,
+      ),
+      (l10n.fieldApprovedAt, formatDateTime(transaction.approvedAt)),
       if (transaction.cancelledAt != null)
-        ('Cancelled', formatDateTime(transaction.cancelledAt!)),
+        (l10n.fieldCancelledAt, formatDateTime(transaction.cancelledAt!)),
     ];
 
     return ListView(
@@ -143,31 +150,31 @@ class _Detail extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        ..._cancellationSection(theme),
+        ..._cancellationSection(theme, l10n),
       ],
     );
   }
 
-  List<Widget> _cancellationSection(ThemeData theme) {
+  List<Widget> _cancellationSection(ThemeData theme, AppLocalizations l10n) {
     final banner = switch (cancellation) {
       CancellationIdle() => null,
-      CancellationInProgress() => const _Banner(
-          key: Key('cancelling'),
-          icon: SizedBox.square(
+      CancellationInProgress() => _Banner(
+          key: const Key('cancelling'),
+          icon: const SizedBox.square(
             dimension: 20,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          text: 'Cancelling on the terminal... Do not leave this screen.',
+          text: l10n.cancelInProgress,
         ),
-      CancellationDone() => const _Banner(
-          key: Key('cancel-done'),
-          icon: Icon(Icons.check_circle_outline),
-          text: 'Transaction cancelled.',
+      CancellationDone() => _Banner(
+          key: const Key('cancel-done'),
+          icon: const Icon(Icons.check_circle_outline),
+          text: l10n.cancelDone,
         ),
       CancellationFailed(:final reason) => _Banner(
           key: const Key('cancel-failed'),
           icon: Icon(Icons.error_outline, color: theme.colorScheme.error),
-          text: reason.message,
+          text: l10n.cancellationRefusal(reason),
         ),
     };
     final canTry = transaction.canCancel &&
@@ -184,7 +191,7 @@ class _Detail extends StatelessWidget {
           key: const Key('cancel-transaction'),
           onPressed: onCancel,
           icon: const Icon(Icons.undo),
-          label: const Text('Cancel transaction'),
+          label: Text(l10n.cancelTransactionButton),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             foregroundColor: theme.colorScheme.error,

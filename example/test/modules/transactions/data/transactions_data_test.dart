@@ -3,6 +3,8 @@ import 'package:pos_checkout_demo/app/core/data/models/transaction_record_model.
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
+import 'package:pos_checkout_demo/app/core/domain/payment_method.dart';
+import 'package:pos_checkout_demo/app/core/domain/terminal_settings.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/data/datasources/cancellation_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/data/models/cancellation_result_model.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/data/repositories/transactions_repository_impl.dart';
@@ -79,12 +81,12 @@ void main() {
       await history.save(record('NP-1'));
     });
 
-    test('lists and finds transactions with labels for the UI', () async {
+    test('lists and finds transactions', () async {
       final transaction = (await repository.list()).single;
 
       expect(transaction.id, 'NP-1');
-      expect(transaction.methodLabel, 'Credit');
-      expect(transaction.gatewayLabel, 'NovaPay');
+      expect(transaction.method, PaymentMethod.credit);
+      expect(transaction.gateway, Gateway.novaPay);
       expect(transaction.status, TransactionStatus.approved);
       expect(transaction.canCancel, isTrue);
       expect(await repository.find('NP-9'), isNull);

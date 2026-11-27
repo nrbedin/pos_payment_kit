@@ -85,7 +85,8 @@ class FakePosPlatform extends PosPaymentKitPlatform
     final cents = request.amountInCents % 100;
     final isPix = request.method == PaymentMethod.pix;
     _events.add(PaymentDisplayMessage(
-      message: isPix ? 'Scan the QR code' : 'Insert or tap the card',
+      message:
+          isPix ? 'Leia o QR Code no terminal' : 'Insira ou aproxime o cartão',
       timestamp: DateTime.now(),
       orderId: orderId,
     ));
@@ -93,7 +94,7 @@ class FakePosPlatform extends PosPaymentKitPlatform
       await step((now) =>
           PaymentCardRead(message: 'Chip', timestamp: now, orderId: orderId));
       _events.add(PaymentDisplayMessage(
-        message: 'Enter the PIN',
+        message: 'Digite a senha',
         timestamp: DateTime.now(),
         orderId: orderId,
       ));

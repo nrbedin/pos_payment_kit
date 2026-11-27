@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_datasource.dart';
 import 'package:pos_checkout_demo/app/core/data/terminal_settings_storage.dart';
 import 'package:pos_checkout_demo/app/core/data/transactions_local_datasource.dart';
+import 'package:pos_checkout_demo/app/core/domain/payment_method.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/datasources/payment_datasource.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/models/payment_request_model.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/data/models/payment_result_model.dart';
@@ -12,7 +13,6 @@ import 'package:pos_checkout_demo/app/modules/checkout/data/repositories/checkou
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/checkout_request.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/payment_outcome.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/entities/terminal_message.dart';
-import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/payment_method.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/enums/rejection_reason.dart';
 import 'package:pos_checkout_demo/app/modules/checkout/domain/exceptions/checkout_exception.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart' as pos;
@@ -153,7 +153,7 @@ void main() {
     test('reads plugin events and survives a JSON round trip', () {
       final time = DateTime(2026, 11, 26, 10);
       final model = TerminalMessageModel.fromPlugin(pos.PaymentDisplayMessage(
-        message: 'Enter the PIN',
+        message: 'Digite a senha',
         timestamp: time,
         orderId: 'ORD-1',
       ));
@@ -161,15 +161,15 @@ void main() {
       final entity = TerminalMessageModel.fromJson(model.toJson()).toEntity();
 
       expect(entity.kind, TerminalMessageKind.display);
-      expect(entity.text, 'Enter the PIN');
+      expect(entity.text, 'Digite a senha');
       expect(entity.orderId, 'ORD-1');
       expect(entity.time, time);
       expect(
         TerminalMessageModel.fromPlugin(
                 pos.PaymentProcessingStarted(timestamp: time))
             .toEntity()
-            .label,
-        'Authorizing...',
+            .kind,
+        TerminalMessageKind.processing,
       );
     });
   });
@@ -288,15 +288,21 @@ void main() {
 
       final busy = await errorFor(
           const pos.PosPaymentException(pos.PosErrorCode.gatewayBusy));
-      expect(busy.message, contains('busy'));
-      expect(busy.canRetry, isTrue);
+      expect(busy.failure, CheckoutFailure.busy);
+      expect(busy.failure.canRetry, isTrue);
 
       final notReady = await errorFor(
           const pos.PosPaymentException(pos.PosErrorCode.notInitialized));
-      expect(notReady.message, contains('not ready'));
+      expect(notReady.failure, CheckoutFailure.notReady);
+
+      final other = await errorFor(
+          const pos.PosPaymentException(pos.PosErrorCode.invalidResponse));
+      expect(other.failure, CheckoutFailure.unexpected);
+      expect(other.detail, contains('INVALID_RESPONSE'));
 
       final invalid = await errorFor(ArgumentError('bad amount'));
-      expect(invalid.canRetry, isFalse);
+      expect(invalid.failure, CheckoutFailure.invalidPayment);
+      expect(invalid.failure.canRetry, isFalse);
     });
 
     test('maps the terminal messages to entities', () async {

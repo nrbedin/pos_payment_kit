@@ -17,11 +17,4 @@ class TerminalStatusInfo {
 
   /// Gateway running. Null when not initialized.
   final Gateway? gateway;
-
-  /// Short text for the UI.
-  String get label {
-    if (!initialized) return 'Not started (starts on the first payment)';
-    final name = gateway?.label ?? 'Unknown gateway';
-    return busy ? '$name · busy' : '$name · ready';
-  }
 }

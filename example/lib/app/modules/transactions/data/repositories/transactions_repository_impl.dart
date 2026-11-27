@@ -1,7 +1,8 @@
-import 'package:pos_payment_kit/pos_payment_kit.dart';
+import 'package:pos_payment_kit/pos_payment_kit.dart' show PosPaymentException;
 
 import '../../../../core/data/models/transaction_record_model.dart';
 import '../../../../core/data/transactions_local_datasource.dart';
+import '../../../../core/domain/payment_method.dart';
 import '../../../../core/domain/terminal_settings.dart';
 import '../../domain/entities/cancellation_outcome.dart';
 import '../../domain/entities/transaction.dart';
@@ -73,17 +74,11 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
         id: record.transactionId,
         orderId: record.orderId,
         amountInCents: record.amountInCents,
-        methodLabel: switch (record.method) {
-          'credit' => 'Credit',
-          'debit' => 'Debit',
-          'voucher' => 'Voucher',
-          'pix' => 'Pix',
-          final other => other,
-        },
+        method: PaymentMethod.values.asNameMap()[record.method] ??
+            PaymentMethod.credit,
         installments: record.installments,
         authorizationCode: record.authorizationCode,
-        gatewayLabel:
-            Gateway.values.asNameMap()[record.gateway]?.label ?? record.gateway,
+        gateway: Gateway.values.asNameMap()[record.gateway],
         approvedAt: DateTime.fromMillisecondsSinceEpoch(record.approvedAt),
         status: record.status == TransactionRecordModel.cancelled
             ? TransactionStatus.cancelled

@@ -12,14 +12,13 @@ void main() {
     await tester.tap(find.byKey(const Key('open-history')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('history-empty')), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await app.goBack();
 
     // Two approved payments and one declined.
-    await app.charge('25.90');
+    await app.charge('25,90');
     await app.finishPayment();
     await app.backToForm();
-    await app.charge('25.05', method: 'debit');
+    await app.charge('25,05', method: 'debit');
     await app.finishPayment();
     await app.backToForm();
     await app.charge('12', method: 'pix');
@@ -36,7 +35,7 @@ void main() {
     );
     expect(tiles, findsNWidgets(2));
     expect(
-      find.descendant(of: tiles.first, matching: find.text(r'R$ 12.00')),
+      find.descendant(of: tiles.first, matching: find.text(r'R$ 12,00')),
       findsOneWidget,
     );
 
@@ -47,14 +46,14 @@ void main() {
     expect(find.text('NovaPay'), findsOneWidget);
     expect(
       find.descendant(
-          of: find.byKey(const Key('status')), matching: find.text('Approved')),
+          of: find.byKey(const Key('status')), matching: find.text('Aprovada')),
       findsOneWidget,
     );
 
-    // "Keep it" closes the dialog without cancelling.
+    // "Manter" closes the dialog without cancelling.
     await tester.tap(find.byKey(const Key('cancel-transaction')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep it'));
+    await tester.tap(find.text('Manter'));
     await tester.pumpAndSettle();
     expect(app.platform.cancelRequests, isEmpty);
 
@@ -76,19 +75,18 @@ void main() {
     expect(
       find.descendant(
           of: find.byKey(const Key('status')),
-          matching: find.text('Cancelled')),
+          matching: find.text('Cancelada')),
       findsOneWidget,
     );
     expect(find.byKey(const Key('cancel-transaction')), findsNothing);
     expect(app.platform.cancelRequests, ['NP-00000001']);
 
     // The list shows the new status.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await app.goBack();
     expect(
       find.descendant(
         of: find.byKey(const Key('transaction-NP-00000001')),
-        matching: find.text('Cancelled'),
+        matching: find.text('Cancelada'),
       ),
       findsOneWidget,
     );

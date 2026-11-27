@@ -1,0 +1,156 @@
+{
+  "@@locale": "pt",
+
+  "appTitle": "POS Checkout Demo",
+
+  "methodCredit": "Crédito",
+  "methodDebit": "Débito",
+  "methodVoucher": "Vale-refeição",
+  "methodPix": "Pix",
+  "methodWithInstallments": "{method} · {count}x",
+  "@methodWithInstallments": {
+    "placeholders": {
+      "method": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+
+  "retryButton": "Tentar de novo",
+  "newPaymentButton": "Novo pagamento",
+  "terminalBusy": "O terminal está ocupado com outra operação. Aguarde um momento.",
+
+  "checkoutHistoryTooltip": "Transações",
+  "checkoutSettingsTooltip": "Configurações",
+
+  "formTitle": "Novo pagamento",
+  "formAmountLabel": "Valor",
+  "formAmountHint": "0,00",
+  "formInstallmentsLabel": "Parcelas",
+  "formSinglePayment": "À vista",
+  "formInstallmentOption": "{count}x",
+  "@formInstallmentOption": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "formChargeButton": "Cobrar",
+  "formTestAmountsTitle": "Valores de teste",
+  "formTestAmountsHint": "Os gateways simulados decidem o resultado pelos centavos.",
+  "formErrorInvalidAmount": "Informe um valor maior que zero.",
+  "formErrorAmountTooHigh": "O valor máximo é {max}.",
+  "@formErrorAmountTooHigh": {
+    "placeholders": {"max": {"type": "String"}}
+  },
+  "formErrorInstallments": "Só o crédito aceita parcelas.",
+
+  "magicApproved": "Aprovado",
+  "magicDeclined": "Recusado",
+  "magicTimeout": "Sem resposta",
+  "magicTerminalError": "Erro no terminal",
+  "magicCustomerCancels": "Cliente cancela",
+  "magicChip": "{label} · ,{cents}",
+  "@magicChip": {
+    "placeholders": {
+      "label": {"type": "String"},
+      "cents": {"type": "String"}
+    }
+  },
+
+  "processingConnecting": "Conectando ao terminal...",
+  "processingHint": "Siga as instruções do terminal. Não saia desta tela.",
+  "stepCardRead": "Cartão lido",
+  "stepCardReadWith": "Cartão lido ({mode})",
+  "@stepCardReadWith": {
+    "placeholders": {"mode": {"type": "String"}}
+  },
+  "stepAuthorizing": "Autorizando...",
+  "stepFinished": "Finalizado",
+
+  "receiptApproved": "Pagamento aprovado",
+  "fieldMethod": "Forma de pagamento",
+  "fieldCard": "Cartão",
+  "fieldNumber": "Número",
+  "fieldAuthorization": "Autorização",
+  "fieldTransaction": "Transação",
+  "fieldOrder": "Pedido",
+  "fieldDate": "Data",
+  "fieldGateway": "Gateway",
+  "fieldApprovedAt": "Aprovada em",
+  "fieldCancelledAt": "Cancelada em",
+
+  "rejectionDeclinedTitle": "Pagamento recusado",
+  "rejectionDeclinedText": "O emissor do cartão recusou o pagamento.",
+  "rejectionInsufficientFundsTitle": "Saldo insuficiente",
+  "rejectionInsufficientFundsText": "O cartão não tem saldo ou limite suficiente.",
+  "rejectionTimedOutTitle": "O terminal não respondeu",
+  "rejectionTimedOutText": "Confira o terminal antes de cobrar de novo.",
+  "rejectionCancelledTitle": "Cancelado no terminal",
+  "rejectionCancelledText": "O cliente cancelou o pagamento.",
+  "rejectionTerminalErrorTitle": "Erro no terminal",
+  "rejectionTerminalErrorText": "O terminal não conseguiu concluir o pagamento.",
+
+  "failedTitle": "O pagamento não começou",
+  "failureNotReady": "O terminal não está pronto. Confira nas Configurações.",
+  "failureInvalidPayment": "Pagamento inválido. Confira os valores.",
+  "failureUnexpected": "Erro inesperado. Confira o terminal antes de cobrar de novo.",
+  "changePaymentButton": "Alterar pagamento",
+
+  "transactionsTitle": "Transações",
+  "historyEmpty": "Nenhum pagamento ainda. Os pagamentos aprovados aparecem aqui.",
+  "historyFailed": "Não foi possível ler o histórico.",
+  "statusApproved": "Aprovada",
+  "statusCancelled": "Cancelada",
+  "detailTitle": "Transação",
+  "detailNotFound": "Esta transação não está no histórico.",
+  "cancelDialogTitle": "Cancelar esta transação?",
+  "cancelDialogBody": "{amount} volta para o cliente. Não dá para desfazer.",
+  "@cancelDialogBody": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "cancelDialogKeep": "Manter",
+  "cancelTransactionButton": "Cancelar transação",
+  "cancelInProgress": "Cancelando no terminal... Não saia desta tela.",
+  "cancelDone": "Transação cancelada.",
+  "refusalNotFound": "O terminal não conhece esta transação. Ela pode ser de outro gateway ou de uma sessão anterior do terminal simulado.",
+  "refusalAlreadyCancelled": "Esta transação já foi cancelada.",
+  "refusalTimedOut": "O terminal não respondeu. Tente de novo.",
+  "refusalTerminalError": "O terminal não conseguiu cancelar a transação.",
+
+  "settingsTitle": "Configurações",
+  "terminalCardTitle": "Terminal",
+  "refreshTooltip": "Atualizar",
+  "statusUnknown": "Desconhecido",
+  "statusNotStarted": "Não iniciado (inicia no primeiro pagamento)",
+  "statusReady": "{gateway} · pronto",
+  "@statusReady": {
+    "placeholders": {"gateway": {"type": "String"}}
+  },
+  "statusBusy": "{gateway} · ocupado",
+  "@statusBusy": {
+    "placeholders": {"gateway": {"type": "String"}}
+  },
+  "statusUnknownGateway": "Gateway desconhecido",
+  "gatewayTitle": "Gateway",
+  "simPayDescription": "SDK bloqueante, rodando numa thread de fundo. Uma mensagem de \"processando\" por pagamento.",
+  "novaPayDescription": "SDK por callbacks, com mensagens de tela ao vivo: insira o cartão, digite a senha, retire o cartão.",
+  "terminalIdLabel": "ID do terminal",
+  "timeoutLabel": "Tempo limite do pagamento",
+  "timeoutOption": "{seconds} segundos",
+  "@timeoutOption": {
+    "placeholders": {"seconds": {"type": "int"}}
+  },
+  "applyButton": "Aplicar",
+  "applying": "Reiniciando o terminal com {gateway}...",
+  "@applying": {
+    "placeholders": {"gateway": {"type": "String"}}
+  },
+  "applied": "{gateway} pronto no terminal {terminalId}.",
+  "@applied": {
+    "placeholders": {
+      "gateway": {"type": "String"},
+      "terminalId": {"type": "String"}
+    }
+  },
+  "settingsInvalidTerminalId": "O ID do terminal aceita de 3 a 20 letras, números ou hífens.",
+  "settingsBusy": "O terminal está ocupado. Aguarde o pagamento ou o cancelamento terminar.",
+  "settingsInvalid": "Confira as configurações e tente de novo.",
+  "settingsStartFailed": "O terminal não iniciou com estas configurações. O próximo pagamento tenta de novo."
+}

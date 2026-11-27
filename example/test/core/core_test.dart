@@ -13,13 +13,16 @@ void main() {
 
   group('money', () {
     test('formatCents groups thousands', () {
-      expect(formatCents(0), r'R$ 0.00');
-      expect(formatCents(2590), r'R$ 25.90');
-      expect(formatCents(123456789), r'R$ 1,234,567.89');
+      expect(formatCents(0), r'R$ 0,00');
+      expect(formatCents(2590), r'R$ 25,90');
+      expect(formatCents(123456789), r'R$ 1.234.567,89');
+      expect(formatCentsForInput(123456), '1234,56');
     });
 
     test('parseAmountToCents accepts dot, comma and whole amounts', () {
       expect(parseAmountToCents('25.90'), 2590);
+      expect(parseAmountToCents('1.234,56'), 123456);
+      expect(parseAmountToCents('1234,56'), 123456);
       expect(parseAmountToCents('25,9'), 2590);
       expect(parseAmountToCents(' 25 '), 2500);
       expect(parseAmountToCents(r'R$ 0,05'), 5);
@@ -29,6 +32,8 @@ void main() {
       expect(parseAmountToCents(''), isNull);
       expect(parseAmountToCents('abc'), isNull);
       expect(parseAmountToCents('25.999'), isNull);
+      expect(parseAmountToCents('1.23,45'), isNull);
+      expect(parseAmountToCents('25,999'), isNull);
       expect(parseAmountToCents('-5'), isNull);
       expect(parseAmountToCents('1,234.56'), isNull);
     });

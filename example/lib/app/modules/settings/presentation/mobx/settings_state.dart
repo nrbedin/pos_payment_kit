@@ -1,4 +1,5 @@
 import '../../../../core/domain/terminal_settings.dart';
+import '../../domain/exceptions/settings_exception.dart';
 
 /// States of reading the settings.
 sealed class SettingsLoadState {
@@ -43,9 +44,9 @@ final class Applied extends ApplyState {
   final TerminalSettings settings;
 }
 
-/// The settings were not applied. [message] says why.
+/// The settings were not applied. [failure] says why.
 final class ApplyFailed extends ApplyState {
-  const ApplyFailed(this.message);
+  const ApplyFailed(this.failure);
 
-  final String message;
+  final SettingsFailure failure;
 }

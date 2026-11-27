@@ -74,7 +74,8 @@ void main() {
   test('an invalid terminal id is refused without touching the terminal',
       () async {
     await apply(terminalId: 'x');
-    expect(store.apply, isA<ApplyFailed>());
+    expect((store.apply as ApplyFailed).failure,
+        SettingsFailure.invalidTerminalId);
 
     await apply(terminalId: 'has space');
     expect(store.apply, isA<ApplyFailed>());
@@ -91,15 +92,15 @@ void main() {
     await first;
   });
 
-  test('a failure shows its message and reads the state again', () async {
+  test('a failure shows its reason and reads the state again', () async {
     final future = apply();
     repository.statusInfo = const TerminalStatusInfo(
         initialized: true, busy: true, gateway: Gateway.novaPay);
     repository.pendingApply!
-        .completeError(const SettingsException('The terminal is busy.'));
+        .completeError(const SettingsException(SettingsFailure.busy));
     await future;
 
-    expect((store.apply as ApplyFailed).message, 'The terminal is busy.');
+    expect((store.apply as ApplyFailed).failure, SettingsFailure.busy);
     expect(store.status!.busy, isTrue);
     expect((store.load as SettingsLoaded).settings.gateway, Gateway.novaPay);
   });

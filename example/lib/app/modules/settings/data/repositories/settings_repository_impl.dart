@@ -30,14 +30,14 @@ class SettingsRepositoryImpl implements SettingsRepository {
           await _datasource.apply(TerminalSettingsModel.fromEntity(settings));
       return status.toEntity();
     } on PosPaymentException catch (error) {
-      throw SettingsException(switch (error.code) {
-        PosErrorCode.gatewayBusy =>
-          'The terminal is busy. Wait for the payment or cancellation to '
-              'finish.',
-        PosErrorCode.invalidArgument => 'Check the settings and try again.',
-        _ => 'The terminal did not start with these settings '
-            '(${error.code.code}). The next payment tries again.',
-      });
+      throw SettingsException(
+        switch (error.code) {
+          PosErrorCode.gatewayBusy => SettingsFailure.busy,
+          PosErrorCode.invalidArgument => SettingsFailure.invalidSettings,
+          _ => SettingsFailure.startFailed,
+        },
+        detail: '${error.code.code}: ${error.message ?? ''}',
+      );
     }
   }
 }

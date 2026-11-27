@@ -13,8 +13,8 @@ sealed class PaymentEvent {
   final String? orderId;
 }
 
-/// Text the terminal shows to the customer, such as "Insert or tap the
-/// card".
+/// Text the terminal shows to the customer, such as "Insira ou aproxime o
+/// cartão" on the simulated NovaPay terminal.
 final class PaymentDisplayMessage extends PaymentEvent {
   /// Creates a display message event.
   const PaymentDisplayMessage({

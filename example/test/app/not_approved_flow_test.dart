@@ -12,14 +12,14 @@ void main() {
     // Invalid amount: error on the field, nothing sent.
     await tester.tap(find.byKey(const Key('charge')));
     await tester.pump();
-    expect(find.text('Enter an amount above zero.'), findsOneWidget);
+    expect(find.text('Informe um valor maior que zero.'), findsOneWidget);
     expect(app.platform.payRequests, isEmpty);
 
     // ,05: declined, then "Try again" sends the same amount, new order id.
-    await app.charge('25.05', method: 'debit');
+    await app.charge('25,05', method: 'debit');
     await app.finishPayment();
     expect(find.byKey(const Key('not-approved')), findsOneWidget);
-    expect(find.text('Insufficient funds'), findsOneWidget);
+    expect(find.text('Saldo insuficiente'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('retry')));
     await tester.pump();
@@ -32,21 +32,20 @@ void main() {
 
     // ,13: timeout.
     await app.backToForm();
-    await app.charge('25.13');
+    await app.charge('25,13');
     await app.finishPayment();
-    expect(find.text('The terminal did not answer'), findsOneWidget);
+    expect(find.text('O terminal não respondeu'), findsOneWidget);
 
-    // ,66: terminal error, with the terminal's own text.
+    // ,66: terminal error.
     await app.backToForm();
-    await app.charge('25.66');
+    await app.charge('25,66');
     await app.finishPayment();
-    expect(find.text('Terminal error'), findsOneWidget);
-    expect(find.text('Terminal: Chip error'), findsOneWidget);
+    expect(find.text('Erro no terminal'), findsOneWidget);
 
     // ,77: cancelled by the customer.
     await app.backToForm();
-    await app.charge('25.77');
+    await app.charge('25,77');
     await app.finishPayment();
-    expect(find.text('Cancelled on the terminal'), findsOneWidget);
+    expect(find.text('Cancelado no terminal'), findsOneWidget);
   });
 }

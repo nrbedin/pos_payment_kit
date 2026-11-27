@@ -25,8 +25,7 @@ class TransactionsController {
           ? const HistoryEmpty()
           : HistoryLoaded(transactions));
     } on Exception {
-      store.setHistory(
-          const HistoryFailed('The history could not be read. Try again.'));
+      store.setHistory(const HistoryFailed());
     }
   }
 

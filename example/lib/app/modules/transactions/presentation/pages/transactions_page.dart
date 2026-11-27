@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../core/formatters/date_time.dart';
 import '../../../../core/formatters/money.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/transaction.dart';
 import '../controller/transactions_controller.dart';
 import '../mobx/transactions_state.dart';
@@ -33,22 +34,23 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(title: Text(l10n.transactionsTitle)),
       body: Observer(
         builder: (_) => switch (_controller.store.history) {
           HistoryLoading() => const Center(child: CircularProgressIndicator()),
-          HistoryEmpty() => const _Message(
-              key: Key('history-empty'),
+          HistoryEmpty() => _Message(
+              key: const Key('history-empty'),
               icon: Icons.receipt_long_outlined,
-              text: 'No payments yet. Approved payments show up here.',
+              text: l10n.historyEmpty,
             ),
-          HistoryFailed(:final message) => _Message(
+          HistoryFailed() => _Message(
               icon: Icons.error_outline,
-              text: message,
+              text: l10n.historyFailed,
               action: TextButton(
                 onPressed: _controller.loadHistory,
-                child: const Text('Try again'),
+                child: Text(l10n.retryButton),
               ),
             ),
           HistoryLoaded(:final transactions) => RefreshIndicator(
@@ -63,7 +65,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     key: Key('transaction-${transaction.id}'),
                     title: Text(formatCents(transaction.amountInCents)),
                     subtitle: Text(
-                      '${transaction.methodLabel} · '
+                      '${l10n.paymentMethod(transaction.method)} · '
                       '${formatDateTime(transaction.approvedAt)}',
                     ),
                     trailing: StatusChip(transaction.status),

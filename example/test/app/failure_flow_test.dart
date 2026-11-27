@@ -15,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('failed')), findsOneWidget);
-    expect(find.textContaining('busy'), findsOneWidget);
+    expect(find.textContaining('ocupado'), findsOneWidget);
     expect(app.canPop, isTrue);
 
     app.platform.payError = null;

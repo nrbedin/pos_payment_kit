@@ -1,7 +1,7 @@
 import 'package:pos_payment_kit/pos_payment_kit.dart' as pos;
 
+import '../../../../core/domain/payment_method.dart';
 import '../../domain/entities/checkout_request.dart';
-import '../../domain/enums/payment_method.dart';
 
 /// A payment request as the data layer sends it to the plugin.
 class PaymentRequestModel {

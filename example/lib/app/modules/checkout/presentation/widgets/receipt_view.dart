@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/formatters/date_time.dart';
 import '../../../../core/formatters/money.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/receipt.dart';
 
 /// Receipt of an approved payment.
@@ -22,20 +23,20 @@ class ReceiptView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final request = receipt.request;
     final rows = <(String, String)>[
       (
-        'Method',
-        request.installments > 1
-            ? '${request.method.label} · ${request.installments}x'
-            : request.method.label
+        l10n.fieldMethod,
+        l10n.paymentMethodWithInstallments(
+            request.method, request.installments),
       ),
-      if (receipt.cardBrand != null) ('Card', receipt.cardBrand!),
-      if (receipt.maskedPan != null) ('Number', receipt.maskedPan!),
-      ('Authorization', receipt.authorizationCode),
-      ('Transaction', receipt.transactionId),
-      ('Order', request.orderId),
-      ('Date', formatDateTime(receipt.approvedAt)),
+      if (receipt.cardBrand != null) (l10n.fieldCard, receipt.cardBrand!),
+      if (receipt.maskedPan != null) (l10n.fieldNumber, receipt.maskedPan!),
+      (l10n.fieldAuthorization, receipt.authorizationCode),
+      (l10n.fieldTransaction, receipt.transactionId),
+      (l10n.fieldOrder, request.orderId),
+      (l10n.fieldDate, formatDateTime(receipt.approvedAt)),
     ];
 
     return Column(
@@ -44,7 +45,7 @@ class ReceiptView extends StatelessWidget {
       children: [
         Icon(Icons.check_circle, size: 72, color: theme.colorScheme.primary),
         const SizedBox(height: 8),
-        Text('Payment approved',
+        Text(l10n.receiptApproved,
             textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
         Text(
           formatCents(request.amountInCents),
@@ -76,7 +77,7 @@ class ReceiptView extends StatelessWidget {
           key: const Key('new-payment'),
           onPressed: onNewPayment,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: const Text('New payment'),
+          child: Text(l10n.newPaymentButton),
         ),
       ],
     );

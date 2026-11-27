@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos_checkout_demo/app/core/domain/payment_method.dart';
+import 'package:pos_checkout_demo/app/core/domain/terminal_settings.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/domain/entities/cancellation_outcome.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/domain/entities/transaction.dart';
 import 'package:pos_checkout_demo/app/modules/transactions/domain/enums/cancellation_refusal.dart';
@@ -16,10 +18,10 @@ Transaction transaction(String id,
       id: id,
       orderId: 'ORD-$id',
       amountInCents: 2590,
-      methodLabel: 'Credit',
+      method: PaymentMethod.credit,
       installments: 1,
       authorizationCode: 'A1',
-      gatewayLabel: 'NovaPay',
+      gateway: Gateway.novaPay,
       approvedAt: DateTime(2026, 11, 26),
       status: status,
     );

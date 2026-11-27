@@ -44,13 +44,14 @@ void main() {
 
     final entity = TerminalStatusModel.fromJson(model.toJson()).toEntity();
 
+    expect(entity.initialized, isTrue);
+    expect(entity.busy, isTrue);
     expect(entity.gateway, Gateway.simPay);
-    expect(entity.label, 'SimPay · busy');
     expect(
       const TerminalStatusModel(initialized: false, busy: false)
           .toEntity()
-          .label,
-      startsWith('Not started'),
+          .gateway,
+      isNull,
     );
   });
 
@@ -91,19 +92,23 @@ void main() {
     });
 
     test('turns plugin errors into SettingsException', () async {
-      Future<String> messageFor(pos.PosErrorCode code) async {
+      Future<SettingsException> errorFor(pos.PosErrorCode code) async {
         datasource.error = pos.PosPaymentException(code);
         try {
           await repository.apply(_simPay);
         } on SettingsException catch (e) {
-          return e.message;
+          return e;
         }
         throw StateError('no exception');
       }
 
-      expect(await messageFor(pos.PosErrorCode.gatewayBusy), contains('busy'));
-      expect(await messageFor(pos.PosErrorCode.terminalError),
-          contains('TERMINAL_ERROR'));
+      expect((await errorFor(pos.PosErrorCode.gatewayBusy)).failure,
+          SettingsFailure.busy);
+      expect((await errorFor(pos.PosErrorCode.invalidArgument)).failure,
+          SettingsFailure.invalidSettings);
+      final start = await errorFor(pos.PosErrorCode.terminalError);
+      expect(start.failure, SettingsFailure.startFailed);
+      expect(start.detail, contains('TERMINAL_ERROR'));
     });
   });
 }
