@@ -5,6 +5,7 @@ import '../domain/gateway_type.dart';
 import '../domain/payment_event.dart';
 import '../domain/payment_request.dart';
 import '../domain/payment_result.dart';
+import '../domain/terminal_language.dart';
 import '../domain/terminal_status.dart';
 import 'method_channel_pos_payment_kit.dart';
 
@@ -31,11 +32,13 @@ abstract class PosPaymentKitPlatform extends PlatformInterface {
   }
 
   /// Starts [gateway] for the terminal [terminalId]. Each payment or
-  /// cancellation ends with a timeout after [paymentTimeout].
+  /// cancellation ends with a timeout after [paymentTimeout]. The terminal
+  /// shows its texts in [language].
   Future<void> initialize({
     required GatewayType gateway,
     required String terminalId,
     required Duration paymentTimeout,
+    required TerminalLanguage language,
   }) {
     throw UnimplementedError('initialize() has not been implemented.');
   }

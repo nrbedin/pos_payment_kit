@@ -18,8 +18,14 @@ import androidx.annotation.NonNull;
  * </ul>
  */
 public interface GatewayAdapter {
-  /** Opens the SDK for {@code terminalId}. */
-  void initialize(@NonNull String terminalId, @NonNull PaymentCallback<Void> callback);
+  /**
+   * Opens the SDK for {@code terminalId}. The terminal shows its texts to the customer in {@code
+   * language}; an SDK without screen texts can ignore it.
+   */
+  void initialize(
+      @NonNull String terminalId,
+      @NonNull TerminalLanguage language,
+      @NonNull PaymentCallback<Void> callback);
 
   /** Runs a payment. Screen messages go to {@code events}. */
   void pay(

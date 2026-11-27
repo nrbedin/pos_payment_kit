@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.core.CancellationResult;
 import dev.nrbedin.pos_payment_kit.core.ErrorCode;
 import dev.nrbedin.pos_payment_kit.core.PaymentEvent;
@@ -31,7 +32,7 @@ public class SimPayAdapterTest {
     executor = new DirectExecutorService();
     adapter = new SimPayAdapter(new SimPayFakeSdk(delay), executor);
     Recorder<Void> opened = new Recorder<>();
-    adapter.initialize("T-01", opened);
+    adapter.initialize("T-01", TerminalLanguage.PT_BR, opened);
     assertEquals(1, opened.values.size());
   }
 
@@ -52,7 +53,7 @@ public class SimPayAdapterTest {
     SimPayAdapter other = new SimPayAdapter(new SimPayFakeSdk(delay), new DirectExecutorService());
     Recorder<Void> opened = new Recorder<>();
 
-    other.initialize(" ", opened);
+    other.initialize(" ", TerminalLanguage.PT_BR, opened);
 
     assertEquals(ErrorCode.TERMINAL_ERROR, opened.errors.get(0).getCode());
   }

@@ -19,8 +19,8 @@ pick by configuration, so the Flutter app never knows which SDK runs below it.
   - **SimPay** has a blocking SDK, which the adapter runs on a background thread.
   - **NovaPay** has a listener SDK with live screen messages.
 - **Live terminal messages** through an `EventChannel` ("Insira ou aproxime
-  o cartão", "Digite a senha", "Retire o cartão"...). The simulated NovaPay
-  terminal is a Brazilian one, so its screen texts are in Portuguese.
+  o cartão", "Digite a senha", "Retire o cartão"...), in the language passed
+  to `initialize`: Brazilian Portuguese (the default) or English.
 - **Shared native rules**, the same for every gateway:
   - one operation at a time;
   - a configurable timeout that aborts the SDK;
@@ -116,6 +116,7 @@ await kit.initialize(
   gateway: GatewayType.novaPay,
   terminalId: 'AURORA-01',
   paymentTimeout: const Duration(seconds: 30), // the default
+  language: TerminalLanguage.english, // terminal texts; pt-BR by default
 );
 
 final subscription = kit.events.listen((event) {
@@ -177,7 +178,7 @@ The simulated gateways pick the outcome from the cents of the amount:
 
 | Method | Arguments | Returns |
 |---|---|---|
-| `initialize` | `{gateway, terminalId, timeoutMs?}` | `null` or `PlatformException(code)` |
+| `initialize` | `{gateway, terminalId, timeoutMs?, language?}` | `null` or `PlatformException(code)` |
 | `pay` | `{amountInCents, method, installments, orderId}` | `{status, transactionId?, authorizationCode?, cardBrand?, maskedPan?, errorCode?, message?}` |
 | `cancel` | `{transactionId}` | `{status, errorCode?, message?}` |
 | `getStatus` | none | `{initialized, gateway?, busy}` |
@@ -186,6 +187,10 @@ The simulated gateways pick the outcome from the cents of the amount:
 - `gateway`: `simPay` or `novaPay`.
 - `timeoutMs`: how long a payment or cancellation can take before it ends
   with a timeout (default 30 000). The native side owns this timer.
+- `language`: language of the texts the terminal shows to the customer,
+  `pt-BR` (default) or `en`. It changes only the display texts, never the
+  amounts, the currency or the codes. To change it, call `initialize`
+  again.
 - Only one payment or cancellation runs at a time; another call gets
   `GATEWAY_BUSY`.
 - `method`: `credit`, `debit`, `voucher` or `pix`. Only `credit` accepts
@@ -222,8 +227,10 @@ The simulated gateways pick the outcome from the cents of the amount:
 
 `example/` (`pos_checkout_demo`) is a POS checkout for "Café Aurora", built
 with flutter_modular 6 and MobX. Only the `data/` layer of each module knows
-the plugin. The code is in English; the UI is in Brazilian Portuguese, through
-Flutter's localizations (`lib/l10n/app_pt.arb`). See [example/README.md](example/README.md) for its structure and
+the plugin. The code is in English. The UI is in **Portuguese or English**
+(Flutter's localizations, `lib/l10n/app_pt.arb` and `app_en.arb`), with a
+language button at the top of the checkout screen. The amounts are always
+in reais. See [example/README.md](example/README.md) for its structure and
 flows:
 
 - **Checkout:** amount, method, installments and magic amount shortcuts. The
@@ -233,6 +240,8 @@ flows:
   "Cancel transaction" through the plugin.
 - **Settings:** pick the gateway, the terminal id and the timeout. Applying
   calls `dispose` and `initialize`, and shows the terminal state.
+- **Language:** switching it redraws the app and restarts the terminal with
+  the same language, so its screen texts match the UI.
 
 ```sh
 make app-run          # with a device or emulator connected
@@ -243,9 +252,9 @@ make app-release-apk  # release APK (signed with the debug key)
 
 | Where | What | Count |
 |---|---|---|
-| `test/` | Dart: domain, mappers, method and event channels (mocked native side), facade (fake platform) | 53 |
-| `android/src/test/` | JUnit 4: session rules (fake scheduler with a manual clock), DTOs, factory, magic amounts, PAN masking, both adapters and fake SDKs, plugin method calls | 75 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform | 74 |
+| `test/` | Dart: domain, mappers, method and event channels (mocked native side), facade (fake platform) | 54 |
+| `android/src/test/` | JUnit 4: session rules (fake scheduler with a manual clock), DTOs, factory, magic amounts, PAN masking, both adapters and fake SDKs, plugin method calls, terminal language | 80 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform, both languages | 85 |
 | `example/integration_test/` | Both real gateways end to end, on a device | — |
 
 ```sh

@@ -24,6 +24,11 @@ public final class ChannelArgs {
     return new ChannelArgs((Map<?, ?>) arguments);
   }
 
+  /** Whether {@code key} has a non-null value. */
+  public boolean has(@NonNull String key) {
+    return map.get(key) != null;
+  }
+
   /** Returns a non-blank string. */
   @NonNull
   public String requireString(@NonNull String key) throws PosException {

@@ -22,7 +22,7 @@ Before writing code, answer these questions about the SDK:
 | Can a call in progress be stopped? | `abort()` must stop it, so a timeout frees the terminal. |
 | Which errors and decline codes exist? | Each one maps to an `ErrorCode` or to a `PaymentResult`. |
 | Does it return the full card number? | The adapter must mask it with `PanMasker` before it leaves the adapter. |
-| Does it send screen texts? | Each text becomes a `display` event. |
+| Does it send screen texts? | Each text becomes a `display` event. Set the SDK display language from the `TerminalLanguage` the adapter receives; an SDK without screen texts can ignore it (like SimPay). |
 
 ## 2. Register the gateway type
 
@@ -67,8 +67,12 @@ public final class AcmePayAdapter implements GatewayAdapter {
   }
 
   @Override
-  public void initialize(@NonNull String terminalId, @NonNull PaymentCallback<Void> callback) {
-    // Open the SDK. On success: callback.onSuccess(null).
+  public void initialize(
+      @NonNull String terminalId,
+      @NonNull TerminalLanguage language,
+      @NonNull PaymentCallback<Void> callback) {
+    // Set the SDK's display language (map TerminalLanguage to the SDK's own
+    // type), then open the SDK. On success: callback.onSuccess(null).
     // On failure: callback.onError(new PosException(ErrorCode.TERMINAL_ERROR, "..."));
   }
 

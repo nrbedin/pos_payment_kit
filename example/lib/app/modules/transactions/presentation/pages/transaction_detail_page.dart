@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../core/formatters/date_time.dart';
-import '../../../../core/formatters/money.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/transaction.dart';
 import '../controller/transactions_controller.dart';
@@ -38,7 +36,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       builder: (context) => AlertDialog(
         title: Text(l10n.cancelDialogTitle),
         content:
-            Text(l10n.cancelDialogBody(formatCents(transaction.amountInCents))),
+            Text(l10n.cancelDialogBody(l10n.money(transaction.amountInCents))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -118,16 +116,16 @@ class _Detail extends StatelessWidget {
         l10n.fieldGateway,
         transaction.gateway?.label ?? l10n.statusUnknownGateway,
       ),
-      (l10n.fieldApprovedAt, formatDateTime(transaction.approvedAt)),
+      (l10n.fieldApprovedAt, l10n.dateTime(transaction.approvedAt)),
       if (transaction.cancelledAt != null)
-        (l10n.fieldCancelledAt, formatDateTime(transaction.cancelledAt!)),
+        (l10n.fieldCancelledAt, l10n.dateTime(transaction.cancelledAt!)),
     ];
 
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
         Text(
-          formatCents(transaction.amountInCents),
+          l10n.money(transaction.amountInCents),
           textAlign: TextAlign.center,
           style: theme.textTheme.displaySmall,
         ),

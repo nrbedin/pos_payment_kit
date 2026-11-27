@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.annotation.NonNull;
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.core.CancellationResult;
 import dev.nrbedin.pos_payment_kit.core.ErrorCode;
 import dev.nrbedin.pos_payment_kit.core.GatewayFactory;
@@ -25,6 +26,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class NovaPayAdapterTest {
+  private static final NovaPayFakeSdk.Texts PT = NovaPayFakeSdk.DisplayLanguage.PORTUGUESE.texts;
+  private static final NovaPayFakeSdk.Texts EN = NovaPayFakeSdk.DisplayLanguage.ENGLISH.texts;
+
   /** NovaPay scheduler on the test's manual clock. */
   private static final class ClockScheduler implements NovaPayFakeSdk.Scheduler {
     final FakeScheduler clock;
@@ -57,7 +61,7 @@ public class NovaPayAdapterTest {
     sdkScheduler = new ClockScheduler(clock);
     adapter = new NovaPayAdapter(new NovaPayFakeSdk(sdkScheduler));
     Recorder<Void> connected = new Recorder<>();
-    adapter.initialize("T-01", connected);
+    adapter.initialize("T-01", TerminalLanguage.PT_BR, connected);
     clock.advanceBy(NovaPayFakeSdk.CONNECT_MS);
     assertEquals(1, connected.values.size());
   }
@@ -96,7 +100,7 @@ public class NovaPayAdapterTest {
     NovaPayAdapter other = new NovaPayAdapter(new NovaPayFakeSdk(new ClockScheduler(clock)));
     Recorder<Void> connected = new Recorder<>();
 
-    other.initialize(" ", connected);
+    other.initialize(" ", TerminalLanguage.PT_BR, connected);
     clock.advanceBy(NovaPayFakeSdk.CONNECT_MS);
 
     assertEquals(ErrorCode.TERMINAL_ERROR, connected.errors.get(0).getCode());
@@ -108,14 +112,43 @@ public class NovaPayAdapterTest {
 
     assertEquals(
         List.of(
-            "display:" + NovaPayFakeSdk.TEXT_INSERT_CARD,
+            "display:" + PT.insertCard,
             "cardRead:Chip",
-            "display:" + NovaPayFakeSdk.TEXT_ENTER_PIN,
-            "display:" + NovaPayFakeSdk.TEXT_PROCESSING,
+            "display:" + PT.enterPin,
+            "display:" + PT.processing,
             "processing",
-            "display:" + NovaPayFakeSdk.TEXT_REMOVE_CARD),
+            "display:" + PT.removeCard),
         describeEvents());
     assertEquals(PaymentResult.Status.APPROVED, result.getStatus());
+  }
+
+  @Test
+  public void pay_inEnglish_showsTheEnglishTexts() throws PosException {
+    Recorder<Void> connected = new Recorder<>();
+    adapter.initialize("T-01", TerminalLanguage.EN, connected);
+    clock.advanceBy(NovaPayFakeSdk.CONNECT_MS);
+
+    pay(2590, PaymentMethod.CREDIT);
+
+    assertEquals(
+        List.of(
+            "display:" + EN.insertCard,
+            "cardRead:Chip",
+            "display:" + EN.enterPin,
+            "display:" + EN.processing,
+            "processing",
+            "display:" + EN.removeCard),
+        describeEvents());
+  }
+
+  @Test
+  public void displayLanguageOf_mapsEveryLanguage() {
+    assertEquals(
+        NovaPayFakeSdk.DisplayLanguage.PORTUGUESE,
+        NovaPayAdapter.displayLanguageOf(TerminalLanguage.PT_BR));
+    assertEquals(
+        NovaPayFakeSdk.DisplayLanguage.ENGLISH,
+        NovaPayAdapter.displayLanguageOf(TerminalLanguage.EN));
   }
 
   @Test
@@ -173,7 +206,7 @@ public class NovaPayAdapterTest {
     PaymentResult result = pay(1000, PaymentMethod.PIX);
 
     assertEquals(
-        List.of("display:" + NovaPayFakeSdk.TEXT_SCAN_QR, "processing"), describeEvents());
+        List.of("display:" + PT.scanQr, "processing"), describeEvents());
     assertEquals(PaymentResult.Status.APPROVED, result.getStatus());
     assertNull(result.getCardBrand());
     assertNull(result.getMaskedPan());
@@ -233,7 +266,7 @@ public class NovaPayAdapterTest {
     providers.put(GatewayType.NOVA_PAY, () -> adapter);
     TerminalSession session = new TerminalSession(new GatewayFactory(providers), clock, events::add);
     Recorder<Void> ready = new Recorder<>();
-    session.initialize(GatewayType.NOVA_PAY, "T-01", 8_000, ready);
+    session.initialize(GatewayType.NOVA_PAY, "T-01", 8_000, TerminalLanguage.PT_BR, ready);
     clock.advanceBy(NovaPayFakeSdk.CONNECT_MS);
     assertEquals(1, ready.values.size());
 

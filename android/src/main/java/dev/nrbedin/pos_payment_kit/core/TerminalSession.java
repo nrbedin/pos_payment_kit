@@ -59,6 +59,7 @@ public final class TerminalSession {
       @NonNull GatewayType type,
       @NonNull String terminalId,
       long timeoutMs,
+      @NonNull TerminalLanguage language,
       @NonNull PaymentCallback<Void> callback)
       throws PosException {
     if (current != null || initializing != null) {
@@ -70,9 +71,10 @@ public final class TerminalSession {
     GatewayAdapter next = factory.create(type);
     releaseAdapter();
     initializing = next;
-    PosLog.i(terminalId, "Initializing " + type.getWireName());
+    PosLog.i(terminalId, "Initializing " + type.getWireName() + " in " + language.getCode());
     next.initialize(
         terminalId,
+        language,
         new PaymentCallback<Void>() {
           @Override
           public void onSuccess(Void value) {

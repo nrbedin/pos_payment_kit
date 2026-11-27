@@ -24,4 +24,9 @@ void main() {
 
     expect(error.toString(), 'PosPaymentException(GATEWAY_BUSY: Busy)');
   });
+
+  test('TerminalLanguage codes are BCP 47 tags', () {
+    expect(TerminalLanguage.portugueseBrazil.code, 'pt-BR');
+    expect(TerminalLanguage.english.code, 'en');
+  });
 }

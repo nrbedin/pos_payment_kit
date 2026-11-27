@@ -13,6 +13,7 @@ class FakePlatform extends PosPaymentKitPlatform
   GatewayType? gateway;
   String? terminalId;
   Duration? paymentTimeout;
+  TerminalLanguage? language;
   PaymentRequest? lastRequest;
   String? lastTransactionId;
   Object? error;
@@ -35,8 +36,10 @@ class FakePlatform extends PosPaymentKitPlatform
     required GatewayType gateway,
     required String terminalId,
     required Duration paymentTimeout,
+    required TerminalLanguage language,
   }) async {
     _record('initialize');
+    this.language = language;
     this.gateway = gateway;
     this.terminalId = terminalId;
     this.paymentTimeout = paymentTimeout;
@@ -112,16 +115,19 @@ void main() {
     expect(fake.gateway, GatewayType.simPay);
     expect(fake.terminalId, 'T-01');
     expect(fake.paymentTimeout, PosPaymentKit.defaultPaymentTimeout);
+    expect(fake.language, TerminalLanguage.portugueseBrazil);
   });
 
-  test('initialize passes a custom timeout', () async {
+  test('initialize passes a custom timeout and language', () async {
     await kit.initialize(
       gateway: GatewayType.simPay,
       terminalId: 'T-01',
       paymentTimeout: const Duration(seconds: 5),
+      language: TerminalLanguage.english,
     );
 
     expect(fake.paymentTimeout, const Duration(seconds: 5));
+    expect(fake.language, TerminalLanguage.english);
   });
 
   test('initialize rejects bad arguments without calling the platform',

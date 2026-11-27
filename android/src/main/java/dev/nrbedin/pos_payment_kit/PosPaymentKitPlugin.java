@@ -12,6 +12,7 @@ import dev.nrbedin.pos_payment_kit.core.PaymentEvent;
 import dev.nrbedin.pos_payment_kit.core.PaymentEventSink;
 import dev.nrbedin.pos_payment_kit.core.PaymentRequest;
 import dev.nrbedin.pos_payment_kit.core.PosException;
+import dev.nrbedin.pos_payment_kit.core.TerminalLanguage;
 import dev.nrbedin.pos_payment_kit.core.TerminalSession;
 import dev.nrbedin.pos_payment_kit.util.MainThreadPoster;
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
@@ -125,11 +126,16 @@ public class PosPaymentKitPlugin
     GatewayType type = GatewayType.fromWireName(args.requireString("gateway"));
     String terminalId = args.requireString("terminalId").trim();
     long timeoutMs = args.optionalLong("timeoutMs", TerminalSession.DEFAULT_TIMEOUT_MS);
+    TerminalLanguage language =
+        args.has("language")
+            ? TerminalLanguage.fromCode(args.requireString("language"))
+            : TerminalLanguage.DEFAULT;
     session()
         .initialize(
             type,
             terminalId,
             timeoutMs,
+            language,
             new PaymentCallback<Void>() {
               @Override
               public void onSuccess(Void value) {

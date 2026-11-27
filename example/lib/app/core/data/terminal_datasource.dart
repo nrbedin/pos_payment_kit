@@ -1,18 +1,22 @@
 import 'package:pos_payment_kit/pos_payment_kit.dart';
 
+import '../domain/app_language.dart';
 import '../domain/terminal_settings.dart';
+import 'app_language_storage.dart';
 import 'terminal_settings_storage.dart';
 
 /// Owns the terminal: starts it through the plugin, once, with the saved
-/// [TerminalSettings], and switches it to new settings. Shared by every
-/// module that talks to the terminal.
+/// [TerminalSettings] and [AppLanguage], and restarts it when they change.
+/// Shared by every module that talks to the terminal.
 class TerminalDatasource {
   /// Creates the datasource.
-  TerminalDatasource(this._kit, this._storage);
+  TerminalDatasource(this._kit, this._storage, this._languageStorage);
 
   final PosPaymentKit _kit;
   final TerminalSettingsStorage _storage;
+  final AppLanguageStorage _languageStorage;
   TerminalSettings? _settings;
+  AppLanguage? _language;
   Future<void>? _ready;
 
   /// Settings in use. Before [loadSettings] or [ensureReady], the defaults.
@@ -42,7 +46,31 @@ class TerminalDatasource {
   /// Throws a [PosPaymentException] with `GATEWAY_BUSY` while a payment or
   /// cancellation runs (disposing would stop it), or when [next] cannot
   /// start. [next] stays saved, so the next payment tries it again.
-  Future<void> apply(TerminalSettings next) async {
+  Future<void> apply(TerminalSettings next) => _restart(() async {
+        _settings = next;
+        await _storage.write(next);
+      });
+
+  /// Makes the terminal show its texts in [language].
+  ///
+  /// The plugin takes the language in `initialize`, so a running terminal is
+  /// restarted (`dispose` + `initialize`). A terminal that is not running
+  /// yet only keeps it for its first start. If the restart cannot happen
+  /// now (for example, the terminal is busy), the next payment starts the
+  /// terminal again with [language].
+  Future<void> setLanguage(AppLanguage language) async {
+    if (language == await _loadLanguage()) return;
+    final running = _ready != null;
+    _language = language;
+    if (!running) return;
+    try {
+      await _restart(() async {});
+    } on PosPaymentException {
+      _ready = null;
+    }
+  }
+
+  Future<void> _restart(Future<void> Function() change) async {
     if ((await _kit.getStatus()).busy) {
       throw const PosPaymentException(
         PosErrorCode.gatewayBusy,
@@ -59,13 +87,16 @@ class TerminalDatasource {
     }
     await _kit.dispose();
     _ready = null;
-    _settings = next;
-    await _storage.write(next);
+    await change();
     await ensureReady();
   }
 
+  Future<AppLanguage> _loadLanguage() async =>
+      _language ??= await _languageStorage.read();
+
   Future<void> _start() async {
     final settings = await loadSettings();
+    final language = await _loadLanguage();
     await _kit.initialize(
       gateway: switch (settings.gateway) {
         Gateway.simPay => GatewayType.simPay,
@@ -73,6 +104,10 @@ class TerminalDatasource {
       },
       terminalId: settings.terminalId,
       paymentTimeout: settings.paymentTimeout,
+      language: switch (language) {
+        AppLanguage.portuguese => TerminalLanguage.portugueseBrazil,
+        AppLanguage.english => TerminalLanguage.english,
+      },
     );
   }
 }

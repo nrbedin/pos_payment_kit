@@ -9,6 +9,7 @@ import '../domain/payment_event.dart';
 import '../domain/payment_request.dart';
 import '../domain/payment_result.dart';
 import '../domain/pos_payment_exception.dart';
+import '../domain/terminal_language.dart';
 import '../domain/terminal_status.dart';
 import '../mappers/cancellation_result_mapper.dart';
 import '../mappers/map_reader.dart';
@@ -42,11 +43,13 @@ class MethodChannelPosPaymentKit extends PosPaymentKitPlatform {
     required GatewayType gateway,
     required String terminalId,
     required Duration paymentTimeout,
+    required TerminalLanguage language,
   }) =>
       _invoke('initialize', {
         'gateway': gateway.name,
         'terminalId': terminalId,
         'timeoutMs': paymentTimeout.inMilliseconds,
+        'language': language.code,
       });
 
   @override

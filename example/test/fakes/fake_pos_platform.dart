@@ -17,7 +17,11 @@ class FakePosPlatform extends PosPaymentKitPlatform
   final _events = StreamController<PaymentEvent>.broadcast();
 
   /// Arguments of every `initialize` call.
-  final initializeCalls = <({GatewayType gateway, String terminalId})>[];
+  final initializeCalls = <({
+    GatewayType gateway,
+    String terminalId,
+    TerminalLanguage language,
+  })>[];
 
   /// Every request sent to `pay`.
   final payRequests = <PaymentRequest>[];
@@ -43,8 +47,10 @@ class FakePosPlatform extends PosPaymentKitPlatform
     required GatewayType gateway,
     required String terminalId,
     required Duration paymentTimeout,
+    required TerminalLanguage language,
   }) async {
-    initializeCalls.add((gateway: gateway, terminalId: terminalId));
+    initializeCalls
+        .add((gateway: gateway, terminalId: terminalId, language: language));
     final error = initializeError;
     if (error != null) throw error;
     _initialized = true;
@@ -84,9 +90,17 @@ class FakePosPlatform extends PosPaymentKitPlatform
 
     final cents = request.amountInCents % 100;
     final isPix = request.method == PaymentMethod.pix;
+    // Like the NovaPay terminal, the texts follow the language of the last
+    // initialize.
+    final english = initializeCalls.isNotEmpty &&
+        initializeCalls.last.language == TerminalLanguage.english;
     _events.add(PaymentDisplayMessage(
-      message:
-          isPix ? 'Leia o QR Code no terminal' : 'Insira ou aproxime o cartão',
+      message: switch ((isPix, english)) {
+        (true, false) => 'Leia o QR Code no terminal',
+        (true, true) => 'Scan the QR code on the terminal',
+        (false, false) => 'Insira ou aproxime o cartão',
+        (false, true) => 'Insert or tap the card',
+      },
       timestamp: DateTime.now(),
       orderId: orderId,
     ));
@@ -94,7 +108,7 @@ class FakePosPlatform extends PosPaymentKitPlatform
       await step((now) =>
           PaymentCardRead(message: 'Chip', timestamp: now, orderId: orderId));
       _events.add(PaymentDisplayMessage(
-        message: 'Digite a senha',
+        message: english ? 'Enter the PIN' : 'Digite a senha',
         timestamp: DateTime.now(),
         orderId: orderId,
       ));
