@@ -1,5 +1,7 @@
 # pos_checkout_demo
 
+<img src="brand/icon.png" alt="App icon: a POS terminal with nrbedin on the screen" width="96">
+
 🇧🇷 [Português](README.md) · 🇺🇸 English
 
 Example app of the `pos_payment_kit` plugin: a POS checkout for the
@@ -37,6 +39,25 @@ make app-run          # from the repository root, with a device connected
 make app-release-apk  # release APK, signed with the debug key
 ```
 
+## Icon and splash
+
+The icon is a POS terminal with "nrbedin" on the screen, in the colours of
+[nrbedin.github.io](https://nrbedin.github.io): teal `#1F4E5F`, coral
+`#FF8A65` and the `#0E2830` background.
+
+- Everything comes from one drawing, `brand/draw.py`, which writes the
+  Android vectors and the PNGs. After changing it, run `make app-brand`
+  (macOS: the PNGs are rendered by `brand/svg2png.swift`).
+- **Android 8+:** adaptive icon (`mipmap-anydpi-v26`), with a monochrome
+  layer for the themed icons of Android 13+. The drawing fits the circle of
+  any icon shape.
+- **Android 7 and older:** round PNGs in `mipmap-*`.
+- **Splash:** the icon on the dark background. On Android 12+, through the
+  splash attributes in `values-v31` and `values-night-v31`; before that,
+  through `launch_background.xml`.
+- The Material theme (`core/theme/brand_theme.dart`) uses the same teal,
+  with coral as the accent. Errors keep Material's red.
+
 ## Structure
 
 ```
@@ -55,6 +76,7 @@ lib/app/
     formatters/          money and dates (separators of each language)
     l10n/                context.l10n, shared texts and formats
     language/            language store, controller and menu button
+    theme/               brand colours and the light and dark themes
   modules/checkout/      route "/"
     checkout_module.dart imports CoreModule, binds, routes
     checkout_binds.dart  void checkoutBinds(Injector i)
@@ -67,6 +89,7 @@ lib/app/
                          (same layers as checkout)
   modules/settings/      route "/settings/" (same layers as checkout)
 lib/l10n/                app_pt.arb, app_en.arb and gen/ (generated)
+brand/                   icon and splash drawing (draw.py) and previews
 ```
 
 ## Checkout flow

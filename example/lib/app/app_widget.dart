@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import 'core/l10n/l10n.dart';
 import 'core/language/language_controller.dart';
+import 'core/theme/brand_theme.dart';
 
 /// `MaterialApp` with the Modular routes, in the language the operator
 /// picked (Portuguese or English).
@@ -17,8 +18,6 @@ class AppWidget extends StatefulWidget {
 }
 
 class _AppWidgetState extends State<AppWidget> {
-  static const _seed = Color(0xFF6D4C41); // Coffee brown.
-
   final _language = Modular.get<LanguageController>();
 
   @override
@@ -42,12 +41,8 @@ class _AppWidgetState extends State<AppWidget> {
           GlobalCupertinoLocalizations.delegate,
         ],
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: _seed, useMaterial3: true),
-        darkTheme: ThemeData(
-          colorSchemeSeed: _seed,
-          brightness: Brightness.dark,
-          useMaterial3: true,
-        ),
+        theme: BrandTheme.light(),
+        darkTheme: BrandTheme.dark(),
         routerConfig: Modular.routerConfig,
       ),
     );

@@ -1,5 +1,7 @@
 # pos_checkout_demo
 
+<img src="brand/icon.png" alt="Ícone do app: uma maquininha com nrbedin na tela" width="96">
+
 🇧🇷 Português · 🇺🇸 [English](README.en.md)
 
 App de exemplo do plugin `pos_payment_kit`: um checkout de POS para o
@@ -39,6 +41,26 @@ make app-run          # na raiz do repositório, com um aparelho conectado
 make app-release-apk  # APK de release, assinado com a chave de debug
 ```
 
+## Ícone e splash
+
+O ícone é uma maquininha com "nrbedin" na tela, nas cores do
+[nrbedin.github.io](https://nrbedin.github.io): azul-petróleo `#1F4E5F`,
+coral `#FF8A65` e o fundo `#0E2830`.
+
+- Tudo sai de um só desenho, `brand/draw.py`, que gera os vetores do Android
+  e os PNGs. Depois de mudar o desenho, rode `make app-brand` (macOS: os
+  PNGs são gerados pelo `brand/svg2png.swift`).
+- **Android 8+:** ícone adaptativo (`mipmap-anydpi-v26`), com uma camada
+  monocromática para os ícones temáticos do Android 13+. O desenho cabe no
+  círculo de qualquer formato de ícone.
+- **Android 7 e anteriores:** PNGs redondos em `mipmap-*`.
+- **Splash:** o ícone no fundo escuro. No Android 12+, pelos atributos de
+  splash em `values-v31` e `values-night-v31`; antes, pelo
+  `launch_background.xml`.
+- O tema do Material (`core/theme/brand_theme.dart`) usa o mesmo
+  azul-petróleo, com o coral de destaque. Os erros continuam no vermelho do
+  Material.
+
 ## Estrutura
 
 ```
@@ -57,6 +79,7 @@ lib/app/
     formatters/          valores e datas (pontuação de cada idioma)
     l10n/                context.l10n, textos e formatos compartilhados
     language/            store, controller e botão de idioma
+    theme/               cores da marca e temas claro e escuro
   modules/checkout/      rota "/"
     checkout_module.dart importa o CoreModule, binds, rotas
     checkout_binds.dart  void checkoutBinds(Injector i)
@@ -69,6 +92,7 @@ lib/app/
                          (mesmas camadas do checkout)
   modules/settings/      rota "/settings/" (mesmas camadas do checkout)
 lib/l10n/                app_pt.arb, app_en.arb e gen/ (gerado)
+brand/                   desenho do ícone e da splash (draw.py) e prévias
 ```
 
 ## Fluxo de checkout
