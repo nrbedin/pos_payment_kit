@@ -40,12 +40,13 @@ class SplashLogoPainter extends CustomPainter {
     canvas.scale(size.width / BrandLogoPaths.viewport);
 
     _paintWaves(canvas);
-    canvas.drawPath(BrandLogoPaths.body(), Paint()..color = BrandColors.coral);
+    canvas.drawPath(BrandLogoPaths.body(), Paint()..color = BrandColors.mint);
 
     final light = _screenLight.transform(progress);
     canvas.drawPath(
       BrandLogoPaths.screen(),
-      Paint()..color = Color.lerp(BrandColors.dark, BrandColors.teal, light)!,
+      Paint()
+        ..color = Color.lerp(BrandColors.night, BrandColors.violet, light)!,
     );
 
     for (var i = 0; i < BrandLogoPaths.keys.length; i++) {
@@ -55,7 +56,7 @@ class SplashLogoPainter extends CustomPainter {
         BrandLogoPaths.keyRadius,
         Paint()
           ..color =
-              Color.lerp(BrandColors.dark, const Color(0xFFFFFFFF), press)!,
+              Color.lerp(BrandColors.night, const Color(0xFFFFFFFF), press)!,
       );
     }
 
@@ -83,7 +84,7 @@ class SplashLogoPainter extends CustomPainter {
     canvas.drawPath(
       BrandLogoPaths.text(),
       Paint()
-        ..color = BrandColors.coral
+        ..color = BrandColors.mint
         ..style = PaintingStyle.stroke
         ..strokeWidth = BrandLogoPaths.textStroke
         ..strokeCap = StrokeCap.round
@@ -91,7 +92,7 @@ class SplashLogoPainter extends CustomPainter {
     );
     canvas.drawPath(
       BrandLogoPaths.textDots(),
-      Paint()..color = BrandColors.coral,
+      Paint()..color = BrandColors.mint,
     );
     canvas.restore();
   }
@@ -108,7 +109,7 @@ class SplashLogoPainter extends CustomPainter {
         2 * math.pi / 3,
         false,
         Paint()
-          ..color = BrandColors.coral.withValues(alpha: 1 - t)
+          ..color = BrandColors.mint.withValues(alpha: 1 - t)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.4
           ..strokeCap = StrokeCap.round,

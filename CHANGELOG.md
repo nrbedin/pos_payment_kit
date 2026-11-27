@@ -50,7 +50,9 @@ First release.
 - Brand icon and splash (a POS terminal with "nrbedin" on the screen):
   adaptive icon with a themed (monochrome) layer, Android 12+ splash and the
   older splash, all vectors generated from `example/brand/draw.py`
-  (`make app-brand`). The Material theme uses the same teal and coral.
+  (`make app-brand`). Palette: violet, mint and a night background, also
+  in the Material theme (gradient amount and receipt cards, payment method
+  cards with icons, mint terminal display, `SuccessColors` for approved).
 - Animated splash in Flutter (`/splash`): it continues the native splash
   (the logo with no background) with a PIN, contactless waves and the app
   name, then opens the checkout. Respects "remove animations".

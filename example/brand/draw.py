@@ -7,9 +7,9 @@ import os
 import re
 import sys
 
-TEAL = "#1F4E5F"      # portfolio primary
-DARK = "#0E2830"      # portfolio dark background
-CORAL = "#FF8A65"     # portfolio accent
+VIOLET = "#5B21B6"    # icon background, app primary
+NIGHT = "#140B2E"     # splash background, terminal screen
+MINT = "#2DD4BF"      # the terminal and the text
 
 # Terminal body and screen.
 BODY = (32, 25, 76, 83, 9)       # x0, y0, x1, y1, radius
@@ -100,20 +100,20 @@ def svg(background, size=432, splash=False):
     or None (foreground only)."""
     bg = ""
     if background == "full":
-        bg = f'<rect width="108" height="108" fill="{TEAL}"/>'
+        bg = f'<rect width="108" height="108" fill="{VIOLET}"/>'
     elif background == "round":
-        bg = f'<rect width="108" height="108" rx="24" fill="{TEAL}"/>'
+        bg = f'<rect width="108" height="108" rx="24" fill="{VIOLET}"/>'
     elif background == "circle":
-        bg = f'<circle cx="54" cy="54" r="54" fill="{TEAL}"/>'
-    page = f'<rect width="108" height="108" fill="{DARK}"/>' if splash else ""
+        bg = f'<circle cx="54" cy="54" r="54" fill="{VIOLET}"/>'
+    page = f'<rect width="108" height="108" fill="{NIGHT}"/>' if splash else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="{size}" height="{size}">
 {page}{bg}
-<path d="{BODY_D}" fill="{CORAL}"/>
-<path d="{SCREEN_D}" fill="{DARK}"/>
-<path d="{KEYS_D}" fill="{DARK}"/>
+<path d="{BODY_D}" fill="{MINT}"/>
+<path d="{SCREEN_D}" fill="{NIGHT}"/>
+<path d="{KEYS_D}" fill="{NIGHT}"/>
 <g transform="{GT}">
-<path d="{TEXT_D}" fill="none" stroke="{CORAL}" stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="{DOT_D}" fill="{CORAL}"/>
+<path d="{TEXT_D}" fill="none" stroke="{MINT}" stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="{DOT_D}" fill="{MINT}"/>
 </g>
 </svg>
 """
@@ -154,12 +154,12 @@ def vector(width_dp, body, extra_before=""):
 
 def foreground_body():
     return f"""    <path
-        android:fillColor="@color/brand_coral"
+        android:fillColor="@color/brand_mint"
         android:pathData="{BODY_D}" />
     <path
-        android:fillColor="@color/brand_dark"
+        android:fillColor="@color/brand_night"
         android:pathData="{SCREEN_D} {KEYS_D}" />
-{text_group('@color/brand_coral')}"""
+{text_group('@color/brand_mint')}"""
 
 
 def monochrome_body():

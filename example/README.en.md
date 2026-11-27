@@ -41,9 +41,10 @@ make app-release-apk  # release APK, signed with the debug key
 
 ## Icon and splash
 
-The icon is a POS terminal with "nrbedin" on the screen, in the colours of
-[nrbedin.github.io](https://nrbedin.github.io): teal `#1F4E5F`, coral
-`#FF8A65` and the `#0E2830` background.
+The icon is a mint POS terminal with "nrbedin" on the screen, on violet.
+The palette: violet `#5B21B6` (structure and actions), mint `#2DD4BF` (the
+terminal, success and approved payments) and the night background
+`#140B2E`.
 
 - Everything comes from one drawing, `brand/draw.py`, which writes the
   Android vectors, the PNGs and the Dart paths of the animated splash.
@@ -53,8 +54,8 @@ The icon is a POS terminal with "nrbedin" on the screen, in the colours of
   layer for the themed icons of Android 13+. The drawing fits the circle of
   any icon shape.
 - **Android 7 and older:** round PNGs in `mipmap-*`.
-- **Native splash:** the logo, with no background, centred on the dark
-  teal. On Android 12+, through the splash attributes in `values-v31` and
+- **Native splash:** the logo, with no background, centred on the night
+  background. On Android 12+, through the splash attributes in `values-v31` and
   `values-night-v31`; before that, through `launch_background.xml`. In both,
   the logo is 288dp, the size of the Flutter splash.
 - **Animated splash** (`modules/splash`, route `/splash`, the initial route
@@ -66,8 +67,11 @@ The icon is a POS terminal with "nrbedin" on the screen, in the colours of
   before the checkout opens (2.6 s). With Android's "remove animations" on,
   it shows only the final picture for a moment. The app tests start
   straight at `/`.
-- The Material theme (`core/theme/brand_theme.dart`) uses the same teal,
-  with coral as the accent. Errors keep Material's red.
+- The Material theme (`core/theme/brand_theme.dart`) uses the same
+  palette: violet app bar and buttons, a violet gradient card for the
+  amount and the receipt header, payment methods as cards with icons, the
+  terminal display on night with mint text, and `SuccessColors` (a
+  `ThemeExtension`) for approved. Errors keep Material's red.
 
 ## Structure
 

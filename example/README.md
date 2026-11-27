@@ -43,9 +43,9 @@ make app-release-apk  # APK de release, assinado com a chave de debug
 
 ## Ícone e splash
 
-O ícone é uma maquininha com "nrbedin" na tela, nas cores do
-[nrbedin.github.io](https://nrbedin.github.io): azul-petróleo `#1F4E5F`,
-coral `#FF8A65` e o fundo `#0E2830`.
+O ícone é uma maquininha verde-menta com "nrbedin" na tela, sobre roxo. A
+paleta: roxo `#5B21B6` (estrutura e ações), verde-menta `#2DD4BF` (a
+maquininha, sucesso e pagamento aprovado) e o fundo noturno `#140B2E`.
 
 - Tudo sai de um só desenho, `brand/draw.py`, que gera os vetores do Android,
   os PNGs e os paths em Dart da splash animada. O `brand/logo.png` é o logo
@@ -55,7 +55,7 @@ coral `#FF8A65` e o fundo `#0E2830`.
   monocromática para os ícones temáticos do Android 13+. O desenho cabe no
   círculo de qualquer formato de ícone.
 - **Android 7 e anteriores:** PNGs redondos em `mipmap-*`.
-- **Splash nativa:** o logo, sem fundo, centralizado no azul-petróleo escuro.
+- **Splash nativa:** o logo, sem fundo, centralizado no fundo noturno.
   No Android 12+, pelos atributos de splash em `values-v31` e
   `values-night-v31`; antes, pelo `launch_background.xml`. Nos dois casos, o
   logo tem 288dp, o mesmo tamanho da splash em Flutter.
@@ -67,9 +67,12 @@ coral `#FF8A65` e o fundo `#0E2830`.
   `nrbedin.github.io` aparecem embaixo, e tudo some antes de abrir o
   checkout (2,6 s). Com "remover animações" ligado no Android, mostra só a
   imagem final por um instante. Os testes do app começam direto em `/`.
-- O tema do Material (`core/theme/brand_theme.dart`) usa o mesmo
-  azul-petróleo, com o coral de destaque. Os erros continuam no vermelho do
-  Material.
+- O tema do Material (`core/theme/brand_theme.dart`) usa a mesma paleta:
+  barra e botões em roxo, um cartão em degradê roxo para o valor e o
+  cabeçalho do comprovante, os métodos de pagamento como cartões com
+  ícone, o visor do terminal em fundo noturno com texto verde-menta, e o
+  `SuccessColors` (uma `ThemeExtension`) para aprovado. Os erros continuam
+  no vermelho do Material.
 
 ## Estrutura
 

@@ -10,7 +10,7 @@ import '../widgets/splash_logo_painter.dart';
 /// Animated splash, shown once when the app opens.
 ///
 /// It starts with the same picture as the native splash (the logo, 288
-/// logical pixels, centred on the dark brand colour), so the switch from
+/// logical pixels, centred on the night brand colour), so the switch from
 /// Android to Flutter does not show. Then the terminal "takes a payment"
 /// (see [SplashLogoPainter]), moves up, the app name appears below it, and
 /// everything fades out before [onFinished].
@@ -82,11 +82,11 @@ class _SplashPageState extends State<SplashPage>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: BrandColors.dark,
+        systemNavigationBarColor: BrandColors.night,
       ),
       child: Scaffold(
         key: const Key('splash'),
-        backgroundColor: BrandColors.dark,
+        backgroundColor: BrandColors.night,
         body: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
@@ -135,7 +135,7 @@ class _SplashPageState extends State<SplashPage>
                         child: Text(
                           'nrbedin.github.io',
                           style: textTheme.titleSmall?.copyWith(
-                            color: BrandColors.coral,
+                            color: BrandColors.mint,
                             letterSpacing: 1.2,
                           ),
                         ),

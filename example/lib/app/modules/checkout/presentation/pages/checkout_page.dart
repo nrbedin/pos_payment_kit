@@ -46,7 +46,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
           canPop: !controller.store.isProcessing,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Café Aurora'),
+              title: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.storefront_rounded),
+                  SizedBox(width: 10),
+                  Text('Café Aurora'),
+                ],
+              ),
               automaticallyImplyLeading: false,
               actions: [
                 // Hidden while the terminal runs a payment.

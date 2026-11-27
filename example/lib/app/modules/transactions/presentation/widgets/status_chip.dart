@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/brand_theme.dart';
 import '../../domain/enums/transaction_status.dart';
 import '../transactions_texts.dart';
 
@@ -13,11 +14,9 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final success = SuccessColors.of(context);
     final (background, foreground) = switch (status) {
-      TransactionStatus.approved => (
-          colors.primaryContainer,
-          colors.onPrimaryContainer
-        ),
+      TransactionStatus.approved => (success.container, success.onContainer),
       TransactionStatus.cancelled => (
           colors.errorContainer,
           colors.onErrorContainer

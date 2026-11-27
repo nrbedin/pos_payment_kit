@@ -27,32 +27,41 @@ class OutcomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(icon, size: 72, color: theme.colorScheme.error),
-        const SizedBox(height: 8),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: colors.errorContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 48, color: colors.error),
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(title,
             textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(subtitle,
-            textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(color: colors.onSurfaceVariant)),
         const SizedBox(height: 32),
         if (onRetry != null) ...[
-          FilledButton(
+          FilledButton.icon(
             key: const Key('retry'),
             onPressed: onRetry,
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(context.l10n.retryButton),
+            icon: const Icon(Icons.refresh),
+            label: Text(context.l10n.retryButton),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
         ],
         OutlinedButton(
           key: const Key('new-payment'),
           onPressed: onNewPayment,
-          style:
-              OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           child: Text(context.l10n.changePaymentButton),
         ),
       ],
