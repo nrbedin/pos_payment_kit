@@ -1,45 +1,49 @@
 # pos_payment_kit
 
+🇧🇷 Português · 🇺🇸 [English](README.en.md)
+
 [![CI](https://github.com/nrbedin/pos_payment_kit/actions/workflows/ci.yml/badge.svg)](https://github.com/nrbedin/pos_payment_kit/actions/workflows/ci.yml)
 
-A Flutter plugin (Android, Java) that gives an app **one payment API** for
-Android POS terminals. Each acquirer or terminal is a native adapter that you
-pick by configuration, so the Flutter app never knows which SDK runs below it.
+Plugin Flutter (Android, Java) que dá ao app **uma única API de pagamento**
+para terminais POS Android. Cada adquirente ou terminal é um adapter nativo
+escolhido por configuração, e o app Flutter nunca sabe qual SDK está por
+baixo.
 
-> This is a portfolio project. The gateways are fictional and simulated: no
-> real acquirer, terminal or proprietary SDK is used. The store in the example
-> app ("Café Aurora") is fictional too.
+> Projeto de portfólio. Os gateways são fictícios e simulados: nenhum
+> adquirente, terminal ou SDK proprietário real é usado. A loja do app de
+> exemplo ("Café Aurora") também é fictícia.
 
-## Features
+## Funcionalidades
 
-- **One Dart API:** `initialize`, `pay`, `cancel`, `getStatus`, `events` and
-  `dispose`, with sealed result and event types.
-- **Swappable native adapters:** two simulated gateways with opposite SDK
-  styles, to show the normalization:
-  - **SimPay** has a blocking SDK, which the adapter runs on a background thread.
-  - **NovaPay** has a listener SDK with live screen messages.
-- **Live terminal messages** through an `EventChannel` ("Insira ou aproxime
-  o cartão", "Digite a senha", "Retire o cartão"...), in the language passed
-  to `initialize`: Brazilian Portuguese (the default) or English.
-- **Shared native rules**, the same for every gateway:
-  - one operation at a time;
-  - a configurable timeout that aborts the SDK;
-  - results always on the main thread and delivered once;
-  - normalized error codes;
-  - card numbers masked before they leave the adapter.
-- **Magic amounts:** the cents of the amount pick the outcome, like test cards
-  in a sandbox.
-- **Example app** (`example/`, `pos_checkout_demo`) with **flutter_modular 6**
-  and **MobX**: checkout, transaction history with cancellation, and terminal
-  settings.
+- **Uma única API Dart:** `initialize`, `pay`, `cancel`, `getStatus`, `events`
+  e `dispose`, com tipos `sealed` para resultados e eventos.
+- **Adapters nativos trocáveis:** dois gateways simulados com estilos de SDK
+  opostos, para mostrar a normalização:
+  - o **SimPay** tem um SDK bloqueante, que o adapter roda numa thread de
+    fundo;
+  - o **NovaPay** tem um SDK por listener, com mensagens de tela ao vivo.
+- **Mensagens do terminal ao vivo** por um `EventChannel` ("Insira ou
+  aproxime o cartão", "Digite a senha", "Retire o cartão"...), no idioma
+  passado ao `initialize`: português do Brasil (o padrão) ou inglês.
+- **Regras nativas compartilhadas**, iguais para todos os gateways:
+  - uma operação por vez;
+  - um timeout configurável, que aborta o SDK;
+  - resultados sempre na main thread, entregues uma única vez;
+  - códigos de erro normalizados;
+  - número do cartão mascarado antes de sair do adapter.
+- **Valores mágicos:** os centavos do valor decidem o resultado, como os
+  cartões de teste de um sandbox.
+- **App de exemplo** (`example/`, `pos_checkout_demo`) com **flutter_modular 6**
+  e **MobX**: checkout, histórico de transações com cancelamento,
+  configurações do terminal e troca de idioma.
 
-## Architecture
+## Arquitetura
 
 ```mermaid
 flowchart LR
-  subgraph App["Flutter app"]
-    UI["Pages + MobX stores"] --> Repo["Repositories"]
-    Repo --> DS["Datasources<br/>(the only code that knows the plugin)"]
+  subgraph App["App Flutter"]
+    UI["Páginas + stores MobX"] --> Repo["Repositories"]
+    Repo --> DS["Datasources<br/>(o único código que conhece o plugin)"]
   end
 
   subgraph Dart["pos_payment_kit (Dart)"]
@@ -48,11 +52,11 @@ flowchart LR
   end
 
   subgraph Android["pos_payment_kit (Android, Java)"]
-    Plugin["PosPaymentKitPlugin"] --> Session["TerminalSession<br/>busy · timeout · main thread"]
+    Plugin["PosPaymentKitPlugin"] --> Session["TerminalSession<br/>ocupado · timeout · main thread"]
     Session --> Factory["GatewayFactory"]
     Factory --> SimPay["SimPayAdapter"]
     Factory --> NovaPay["NovaPayAdapter"]
-    SimPay --> SimSdk["SimPayFakeSdk<br/>(blocking)"]
+    SimPay --> SimSdk["SimPayFakeSdk<br/>(bloqueante)"]
     NovaPay --> NovaSdk["NovaPayFakeSdk<br/>(listener)"]
   end
 
@@ -61,21 +65,21 @@ flowchart LR
   Plugin -- "EventChannel<br/>dev.nrbedin/pos_payment_kit/events" --> MC
 ```
 
-- **Dart:** the facade talks to a platform interface
-  (`plugin_platform_interface`), so tests can replace the native side with a
-  fake. Mappers turn channel maps into domain objects; a malformed response
-  becomes `INVALID_RESPONSE`.
-- **Android:** `TerminalSession` holds the rules shared by every gateway.
-  Each adapter only translates its SDK: types, threads and error codes.
-  Adding a gateway does not change the session, the channel or the Dart code:
-  see [docs/ADDING_A_GATEWAY.md](docs/ADDING_A_GATEWAY.md).
+- **Dart:** a fachada conversa com uma platform interface
+  (`plugin_platform_interface`), então os testes trocam o lado nativo por uma
+  fake. Os mappers convertem os mapas do canal em objetos de domínio; uma
+  resposta em formato inesperado vira `INVALID_RESPONSE`.
+- **Android:** a `TerminalSession` guarda as regras comuns a todos os
+  gateways. Cada adapter só traduz o seu SDK: tipos, threads e códigos de
+  erro. Adicionar um gateway não muda a sessão, o canal nem o código Dart:
+  veja [docs/ADDING_A_GATEWAY.md](docs/ADDING_A_GATEWAY.md) (em inglês).
 
-### A NovaPay payment
+### Um pagamento NovaPay
 
 ```mermaid
 sequenceDiagram
   autonumber
-  participant UI as Flutter UI
+  participant UI as UI Flutter
   participant Kit as PosPaymentKit
   participant Plugin as PosPaymentKitPlugin
   participant Session as TerminalSession
@@ -86,28 +90,28 @@ sequenceDiagram
   UI->>Kit: pay(PaymentRequest)
   Kit->>Plugin: MethodChannel "pay"
   Plugin->>Session: pay(request)
-  Session->>Session: busy = true, start timeout
+  Session->>Session: ocupado = true, inicia o timeout
   Session->>Adapter: pay(request, events, callback)
   Adapter->>SDK: startTransaction(listener)
   SDK-->>Adapter: onDisplayMessage("Insira ou aproxime o cartão")
-  Adapter-->>Session: display event (SDK thread)
-  Session-->>Plugin: post to the main thread
+  Adapter-->>Session: evento display (thread do SDK)
+  Session-->>Plugin: post para a main thread
   Plugin-->>UI: EventChannel {type: display}
   SDK-->>Adapter: onCardDetected, "Digite a senha", onAuthorizing...
-  Adapter-->>UI: cardRead / display / processing events
-  SDK-->>Adapter: onApproved(receipt with full PAN)
-  Adapter-->>Session: PaymentResult.approved(masked PAN)
-  Session->>Session: busy = false, cancel timeout
-  Session-->>Plugin: finished event, then the result (main thread)
+  Adapter-->>UI: eventos cardRead / display / processing
+  SDK-->>Adapter: onApproved(recibo com o PAN completo)
+  Adapter-->>Session: PaymentResult.approved(PAN mascarado)
+  Session->>Session: ocupado = false, cancela o timeout
+  Session-->>Plugin: evento finished, depois o resultado (main thread)
   Plugin-->>Kit: {status: approved, transactionId, maskedPan...}
   Kit-->>UI: PaymentApproved
 ```
 
-If the terminal does not answer in time (a `,13` amount), the session's
-timeout fires: it calls `abort()` on the adapter, returns `timedOut`, and
-drops any late answer from the SDK.
+Se o terminal não responde a tempo (um valor `,13`), o timeout da sessão
+dispara: ela chama `abort()` no adapter, devolve `timedOut` e descarta
+qualquer resposta atrasada do SDK.
 
-## Usage
+## Uso
 
 ```dart
 final kit = PosPaymentKit();
@@ -115,8 +119,8 @@ final kit = PosPaymentKit();
 await kit.initialize(
   gateway: GatewayType.novaPay,
   terminalId: 'AURORA-01',
-  paymentTimeout: const Duration(seconds: 30), // the default
-  language: TerminalLanguage.english, // terminal texts; pt-BR by default
+  paymentTimeout: const Duration(seconds: 30), // o padrão
+  language: TerminalLanguage.english, // textos do terminal; pt-BR por padrão
 );
 
 final subscription = kit.events.listen((event) {
@@ -132,155 +136,156 @@ final result = await kit.pay(PaymentRequest(
 
 switch (result) {
   case PaymentApproved(:final transactionId, :final maskedPan):
-    print('Approved: $transactionId ($maskedPan)');
+    print('Aprovado: $transactionId ($maskedPan)');
   case PaymentDeclined(:final errorCode):
-    print('Declined: ${errorCode.code}');
+    print('Recusado: ${errorCode.code}');
   case PaymentCancelled():
   case PaymentTimedOut():
   case PaymentFailed():
-    print('Not approved: $result');
+    print('Não aprovado: $result');
 }
 
 await subscription.cancel();
 ```
 
-- A payment outcome, including a declined card, is a `PaymentResult`. A
-  command that fails before it gets a result (not initialized, gateway busy,
-  invalid response) throws a `PosPaymentException` with a normalized
-  `PosErrorCode`.
-- `cancel(transactionId)` voids an approved payment and returns a
-  `CancellationResult` (succeeded or rejected with a code).
-- Calling `initialize` again replaces the gateway in use. `dispose` stops it.
+- O resultado de um pagamento, inclusive um cartão recusado, é um
+  `PaymentResult`. Um comando que falha antes de ter resultado (não
+  inicializado, gateway ocupado, resposta inválida) lança uma
+  `PosPaymentException` com um `PosErrorCode` normalizado.
+- `cancel(transactionId)` estorna um pagamento aprovado e devolve um
+  `CancellationResult` (sucesso, ou recusa com um código).
+- Chamar `initialize` de novo troca o gateway em uso. `dispose` o encerra.
 
 ## Gateways
 
-| Gateway | SDK style (simulated) | Threads | Terminal messages |
+| Gateway | Estilo do SDK (simulado) | Threads | Mensagens do terminal |
 |---|---|---|---|
-| `simPay` | Blocking calls with numeric response codes (`51` insufficient funds, `96` failure...) | The adapter runs each call on a single background executor | One `processing` event |
-| `novaPay` | Listener callbacks with its own types (`NovaError`, decline reasons, receipts) | The SDK answers from its own thread; the adapter needs none | Live screen texts with realistic delays |
+| `simPay` | Chamadas bloqueantes com códigos numéricos de resposta (`51` saldo insuficiente, `96` falha...) | O adapter roda cada chamada num executor de fundo, com uma thread | Um evento `processing` |
+| `novaPay` | Callbacks de listener com tipos próprios (`NovaError`, motivos de recusa, recibos) | O SDK responde da própria thread; o adapter não precisa de nenhuma | Textos de tela ao vivo, com atrasos realistas |
 
-## Magic amounts
+## Valores mágicos
 
-The simulated gateways pick the outcome from the cents of the amount:
+Os gateways simulados decidem o resultado pelos centavos do valor:
 
-| Cents | Outcome | Dart result |
+| Centavos | Resultado | Resultado no Dart |
 |---|---|---|
-| `,05` | Declined: insufficient funds | `PaymentDeclined(INSUFFICIENT_FUNDS)` |
-| `,13` | The terminal never answers | `PaymentTimedOut` (after `paymentTimeout`) |
-| `,66` | Terminal error | `PaymentFailed(TERMINAL_ERROR)` |
-| `,77` | Cancelled by the customer | `PaymentCancelled` |
-| any other | Approved | `PaymentApproved` |
+| `,05` | Recusado: saldo insuficiente | `PaymentDeclined(INSUFFICIENT_FUNDS)` |
+| `,13` | O terminal nunca responde | `PaymentTimedOut` (depois do `paymentTimeout`) |
+| `,66` | Erro no terminal | `PaymentFailed(TERMINAL_ERROR)` |
+| `,77` | Cancelado pelo cliente | `PaymentCancelled` |
+| qualquer outro | Aprovado | `PaymentApproved` |
 
-## Channel contract
+## Contrato do canal
 
 - MethodChannel: `dev.nrbedin/pos_payment_kit`
 - EventChannel: `dev.nrbedin/pos_payment_kit/events`
 
-| Method | Arguments | Returns |
+| Método | Argumentos | Retorno |
 |---|---|---|
-| `initialize` | `{gateway, terminalId, timeoutMs?, language?}` | `null` or `PlatformException(code)` |
+| `initialize` | `{gateway, terminalId, timeoutMs?, language?}` | `null` ou `PlatformException(code)` |
 | `pay` | `{amountInCents, method, installments, orderId}` | `{status, transactionId?, authorizationCode?, cardBrand?, maskedPan?, errorCode?, message?}` |
 | `cancel` | `{transactionId}` | `{status, errorCode?, message?}` |
-| `getStatus` | none | `{initialized, gateway?, busy}` |
-| `dispose` | none | `null` |
+| `getStatus` | nenhum | `{initialized, gateway?, busy}` |
+| `dispose` | nenhum | `null` |
 
-- `gateway`: `simPay` or `novaPay`.
-- `timeoutMs`: how long a payment or cancellation can take before it ends
-  with a timeout (default 30 000). The native side owns this timer.
-- `language`: language of the texts the terminal shows to the customer,
-  `pt-BR` (default) or `en`. It changes only the display texts, never the
-  amounts, the currency or the codes. To change it, call `initialize`
-  again.
-- Only one payment or cancellation runs at a time; another call gets
+- `gateway`: `simPay` ou `novaPay`.
+- `timeoutMs`: quanto tempo um pagamento ou cancelamento pode levar antes de
+  terminar em timeout (padrão 30 000). Esse timer fica no lado nativo.
+- `language`: idioma dos textos que o terminal mostra ao cliente, `pt-BR`
+  (padrão) ou `en`. Muda só os textos da tela, nunca os valores, a moeda ou
+  os códigos. Para trocar, chame `initialize` de novo.
+- Roda um pagamento ou cancelamento por vez; outra chamada recebe
   `GATEWAY_BUSY`.
-- `method`: `credit`, `debit`, `voucher` or `pix`. Only `credit` accepts
-  more than one installment (up to 12).
-- `pay` status: `approved`, `declined`, `cancelled`, `timedOut` or `failed`.
-- `cancel` status: `cancelled` or `rejected`. `cancel` voids an approved
-  payment; it does not stop a payment in progress.
-- Event: `{type, message?, orderId?, timestamp}`:
-  - `type` is `display`, `processing`, `cardRead` or `finished`;
-  - `timestamp` is in milliseconds since the epoch.
-  - Every payment ends with a `finished` event.
-- Error codes (`PlatformException.code` and `errorCode`):
+- `method`: `credit`, `debit`, `voucher` ou `pix`. Só `credit` aceita mais
+  de uma parcela (até 12).
+- Status do `pay`: `approved`, `declined`, `cancelled`, `timedOut` ou
+  `failed`.
+- Status do `cancel`: `cancelled` ou `rejected`. O `cancel` estorna um
+  pagamento aprovado; ele não interrompe um pagamento em andamento.
+- Evento: `{type, message?, orderId?, timestamp}`:
+  - `type` é `display`, `processing`, `cardRead` ou `finished`;
+  - `timestamp` é em milissegundos desde a epoch.
+  - Todo pagamento termina com um evento `finished`.
+- Códigos de erro (`PlatformException.code` e `errorCode`):
   `NOT_INITIALIZED`, `INVALID_ARGUMENT`, `UNKNOWN_GATEWAY`, `GATEWAY_BUSY`,
   `DECLINED`, `INSUFFICIENT_FUNDS`, `TIMEOUT`, `TERMINAL_ERROR`,
   `CANCELLED_BY_CUSTOMER`, `TRANSACTION_NOT_FOUND`, `ALREADY_CANCELLED`.
-  - In Dart, any other code becomes `UNKNOWN`, and the original code stays
-    in `rawCode`.
-  - A response in an unexpected format becomes `INVALID_RESPONSE`.
+  - No Dart, qualquer outro código vira `UNKNOWN`, e o código original fica
+    em `rawCode`.
+  - Uma resposta em formato inesperado vira `INVALID_RESPONSE`.
 
-## Native rules
+## Regras nativas
 
-- Nothing blocks the main thread. Results and events always go back to Dart
-  on the main thread.
-- Each operation gets exactly one answer. A late answer after a timeout or a
-  `dispose` is dropped.
-- Logs use the tag `PosPaymentKit` and the order, transaction or terminal id
-  (`adb logcat -s PosPaymentKit`).
-- The full card number never leaves the adapter, not even in logs. Only
-  `**** **** **** 1234` reaches Dart.
-- Transaction ids carry the gateway prefix (`SP-`, `NP-`), so one gateway
-  never cancels another's transaction.
+- Nada bloqueia a main thread. Resultados e eventos sempre voltam ao Dart
+  pela main thread.
+- Cada operação recebe exatamente uma resposta. Uma resposta atrasada,
+  depois de um timeout ou de um `dispose`, é descartada.
+- Os logs usam a tag `PosPaymentKit` e o id do pedido, da transação ou do
+  terminal (`adb logcat -s PosPaymentKit`).
+- O número completo do cartão nunca sai do adapter, nem nos logs. Só
+  `**** **** **** 1234` chega ao Dart.
+- Os ids de transação têm o prefixo do gateway (`SP-`, `NP-`), então um
+  gateway nunca cancela a transação de outro.
 
-## Example app
+## App de exemplo
 
-`example/` (`pos_checkout_demo`) is a POS checkout for "Café Aurora", built
-with flutter_modular 6 and MobX. Only the `data/` layer of each module knows
-the plugin. The code is in English. The UI is in **Portuguese or English**
-(Flutter's localizations, `lib/l10n/app_pt.arb` and `app_en.arb`), with a
-language button at the top of the checkout screen. The amounts are always
-in reais. See [example/README.md](example/README.md) for its structure and
-flows:
+`example/` (`pos_checkout_demo`) é um checkout de POS para o "Café Aurora",
+feito com flutter_modular 6 e MobX. Só a camada `data/` de cada módulo
+conhece o plugin. O código é em inglês. A interface é em **português ou
+inglês** (localização do Flutter, `lib/l10n/app_pt.arb` e `app_en.arb`), com
+um botão de idioma no topo da tela de checkout. Os valores são sempre em
+reais. Veja [example/README.md](example/README.md) para a estrutura e os
+fluxos:
 
-- **Checkout:** amount, method, installments and magic amount shortcuts. The
-  terminal messages show live, and the back button is blocked during the
-  payment. The result is a receipt, or an error screen with "Try again".
-- **Transactions:** local history (shared_preferences), detail, and
-  "Cancel transaction" through the plugin.
-- **Settings:** pick the gateway, the terminal id and the timeout. Applying
-  calls `dispose` and `initialize`, and shows the terminal state.
-- **Language:** switching it redraws the app and restarts the terminal with
-  the same language, so its screen texts match the UI.
+- **Checkout:** valor, método, parcelas e atalhos para os valores mágicos. As
+  mensagens do terminal aparecem ao vivo, e o botão voltar fica bloqueado
+  durante o pagamento. O resultado é um comprovante, ou uma tela de erro com
+  "Tentar de novo".
+- **Transações:** histórico local (shared_preferences), detalhe e
+  "Cancelar transação" pelo plugin.
+- **Configurações:** escolha do gateway, do id do terminal e do timeout.
+  Aplicar chama `dispose` e `initialize`, e mostra o estado do terminal.
+- **Idioma:** a troca redesenha o app e reinicia o terminal no mesmo idioma,
+  então os textos da tela do terminal acompanham a interface.
 
 ```sh
-make app-run          # with a device or emulator connected
-make app-release-apk  # release APK (signed with the debug key)
+make app-run          # com um aparelho ou emulador conectado
+make app-release-apk  # APK de release (assinado com a chave de debug)
 ```
 
-## Tests
+## Testes
 
-| Where | What | Count |
+| Onde | O quê | Quantidade |
 |---|---|---|
-| `test/` | Dart: domain, mappers, method and event channels (mocked native side), facade (fake platform) | 54 |
-| `android/src/test/` | JUnit 4: session rules (fake scheduler with a manual clock), DTOs, factory, magic amounts, PAN masking, both adapters and fake SDKs, plugin method calls, terminal language | 80 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform, both languages | 85 |
-| `example/integration_test/` | Both real gateways end to end, on a device | — |
+| `test/` | Dart: domínio, mappers, method e event channels (lado nativo simulado), fachada (plataforma fake) | 54 |
+| `android/src/test/` | JUnit 4: regras da sessão (scheduler fake com relógio manual), DTOs, factory, valores mágicos, máscara do PAN, os dois adapters e SDKs fake, chamadas do plugin, idioma do terminal | 80 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), fluxos completos com uma plataforma fake do plugin, nos dois idiomas | 85 |
+| `example/integration_test/` | Os dois gateways reais de ponta a ponta, num aparelho | — |
 
 ```sh
-make check                                           # everything CI runs
-cd example && fvm flutter test integration_test      # needs a device
+make check                                           # tudo o que o CI roda
+cd example && fvm flutter test integration_test      # precisa de um aparelho
 ```
 
-## Development
+## Desenvolvimento
 
-The Flutter version (3.27.1) is pinned in `.fvmrc` and used through
-[FVM](https://fvm.app). The Android build needs JDK 17
+A versão do Flutter (3.27.1) está fixada no `.fvmrc` e é usada pelo
+[FVM](https://fvm.app). O build Android precisa do JDK 17
 (`brew install openjdk@17`).
 
 ```sh
-make setup          # install the pinned Flutter and get dependencies
-make check          # format, analyze, Dart tests, app tests, JUnit
-make codegen        # regenerate the MobX code (*.g.dart, committed)
-make                # list all commands
+make setup          # instala o Flutter fixado e baixa as dependências
+make check          # formatação, análise, testes Dart, do app e JUnit
+make codegen        # gera de novo o código do MobX e da localização (commitado)
+make                # lista todos os comandos
 ```
 
-CI (GitHub Actions) reads the Flutter version from `.fvmrc` and runs
-`make deps`, `make check-codegen` and `make check`.
+O CI (GitHub Actions) lê a versão do Flutter no `.fvmrc` e roda `make deps`,
+`make check-codegen` e `make check`.
 
 - **Plugin:** Java 17, AGP 8.7.3.
-- **Example app:** Gradle 8.10.2, Kotlin 2.2.0.
+- **App de exemplo:** Gradle 8.10.2, Kotlin 2.2.0.
 
-## License
+## Licença
 
 [MIT](LICENSE)
