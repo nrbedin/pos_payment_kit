@@ -12,6 +12,14 @@ pick by configuration, so the Flutter app never knows which SDK runs below it.
 > real acquirer, terminal or proprietary SDK is used. The store in the example
 > app ("Café Aurora") is fictional too.
 
+<p>
+  <img src="docs/screenshots/splash.png" alt="Splash" width="160">
+  <img src="docs/screenshots/light-form.png" alt="Payment form" width="160">
+  <img src="docs/screenshots/light-processing.png" alt="Live terminal messages" width="160">
+  <img src="docs/screenshots/light-receipt.png" alt="Receipt" width="160">
+  <img src="docs/screenshots/dark-form.png" alt="Form in the dark theme" width="160">
+</p>
+
 ## Features
 
 - **One Dart API:** `initialize`, `pay`, `cancel`, `getStatus`, `events` and
@@ -71,6 +79,43 @@ flowchart LR
   Each adapter only translates its SDK: types, threads and error codes.
   Adding a gateway does not change the session, the channel or the Dart code:
   see [docs/ADDING_A_GATEWAY.md](docs/ADDING_A_GATEWAY.md).
+
+### Layers of the example app
+
+Every module of the app (`checkout`, `transactions`, `settings`) has the
+same three layers, and dependencies always point at the domain:
+
+```mermaid
+flowchart LR
+  subgraph P["presentation"]
+    Page["Page<br/>(Observer + switch)"] --> Ctrl["Controller<br/>(screen rules)"]
+    Ctrl --> Store["MobX store<br/>(state only)"]
+  end
+  subgraph D["domain"]
+    Entities["Entities, enums,<br/>exceptions"]
+    Contract["Repository contract"]
+  end
+  subgraph DA["data"]
+    Impl["Repository impl"] --> Source["Datasource"]
+    Source --> Models["Models<br/>(fromJson/toJson)"]
+  end
+  Ctrl --> Contract
+  Impl -. implements .-> Contract
+  Source --> Plugin["pos_payment_kit"]
+```
+
+- **domain** imports nothing from outside itself: no Flutter, no MobX, no
+  plugin. Entities, error enums and the repository contract.
+- **data** implements the contract. Only the datasource knows the plugin;
+  the models turn the plugin's and shared_preferences' types into entities.
+- **presentation** depends only on the contract. The controller holds the
+  rules, the MobX store holds the state (`sealed` states), and the page
+  draws each state with a `switch`. Texts live in `*_texts.dart` and the
+  `.arb` files: the domain returns enums, never texts.
+- **Injection:** each flutter_modular module registers its binds; the
+  `CoreModule` exports what is shared (the terminal, storage, language).
+  Tests replace the plugin's native side with a fake and test each layer on
+  its own, plus the whole app.
 
 ### A NovaPay payment
 

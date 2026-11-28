@@ -13,6 +13,14 @@ baixo.
 > adquirente, terminal ou SDK proprietário real é usado. A loja do app de
 > exemplo ("Café Aurora") também é fictícia.
 
+<p>
+  <img src="docs/screenshots/splash.png" alt="Splash" width="160">
+  <img src="docs/screenshots/light-form.png" alt="Formulário de pagamento" width="160">
+  <img src="docs/screenshots/light-processing.png" alt="Mensagens do terminal ao vivo" width="160">
+  <img src="docs/screenshots/light-receipt.png" alt="Comprovante" width="160">
+  <img src="docs/screenshots/dark-form.png" alt="Formulário no tema escuro" width="160">
+</p>
+
 ## Funcionalidades
 
 - **Uma única API Dart:** `initialize`, `pay`, `cancel`, `getStatus`, `events`
@@ -73,6 +81,43 @@ flowchart LR
   gateways. Cada adapter só traduz o seu SDK: tipos, threads e códigos de
   erro. Adicionar um gateway não muda a sessão, o canal nem o código Dart:
   veja [docs/ADDING_A_GATEWAY.md](docs/ADDING_A_GATEWAY.md) (em inglês).
+
+### Camadas do app de exemplo
+
+Cada módulo do app (`checkout`, `transactions`, `settings`) tem as mesmas
+três camadas, e as dependências apontam sempre para o domínio:
+
+```mermaid
+flowchart LR
+  subgraph P["presentation"]
+    Page["Página<br/>(Observer + switch)"] --> Ctrl["Controller<br/>(regras de tela)"]
+    Ctrl --> Store["Store MobX<br/>(só estado)"]
+  end
+  subgraph D["domain"]
+    Entities["Entidades, enums,<br/>exceptions"]
+    Contract["Contrato do repository"]
+  end
+  subgraph DA["data"]
+    Impl["Repository impl"] --> Source["Datasource"]
+    Source --> Models["Models<br/>(fromJson/toJson)"]
+  end
+  Ctrl --> Contract
+  Impl -. implementa .-> Contract
+  Source --> Plugin["pos_payment_kit"]
+```
+
+- **domain** não importa nada de fora dele: nem Flutter, nem MobX, nem o
+  plugin. Entidades, enums de erro e o contrato do repository.
+- **data** implementa o contrato. Só o datasource conhece o plugin; os
+  models convertem os tipos do plugin e do shared_preferences em entidades.
+- **presentation** depende só do contrato. O controller tem as regras, a
+  store MobX guarda o estado (estados `sealed`), e a página desenha cada
+  estado com um `switch`. Os textos ficam em `*_texts.dart` e nos `.arb`:
+  o domínio devolve enums, nunca textos.
+- **Injeção:** cada módulo do flutter_modular registra os seus binds; o
+  `CoreModule` exporta o que é compartilhado (o terminal, o armazenamento,
+  o idioma). Os testes trocam o lado nativo do plugin por uma fake e testam
+  cada camada separada, além do app completo.
 
 ### Um pagamento NovaPay
 
