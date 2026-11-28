@@ -1,6 +1,6 @@
 # pos_checkout_demo
 
-<img src="brand/icon.png" alt="App icon: a POS terminal with nrbedin on the screen" width="96">
+<img src="brand/icon.png" alt="App icon: the nrbedin mark, a card with contactless waves" width="96">
 
 🇧🇷 [Português](README.md) · 🇺🇸 English
 
@@ -41,36 +41,39 @@ make app-release-apk  # release APK, signed with the debug key
 
 ## Icon and splash
 
-The icon is a mint POS terminal with "nrbedin" on the screen, on violet.
-The palette: violet `#5B21B6` (structure and actions), mint `#2DD4BF` (the
-terminal, success and approved payments) and the night background
-`#140B2E`.
+The icon is the nrbedin mark: a lime payment card with contactless waves,
+on petrol. The palette: petrol `#0B4F5C` (structure and actions), lime
+`#C6F432` (the mark, the terminal display, success and approved payments),
+deep petrol `#062A30` (the splash and dark backgrounds) and mist `#EAF2EE`
+(text on dark backgrounds).
 
 - Everything comes from one drawing, `brand/draw.py`, which writes the
   Android vectors, the PNGs and the Dart paths of the animated splash.
-  `brand/logo.png` is the logo on a transparent background. After changing it, run `make app-brand`
-  (macOS: the PNGs are rendered by `brand/svg2png.swift`).
+  `brand/logo.png` (for light backgrounds) and `brand/logo-dark.png` (for
+  dark ones) are the mark on a transparent background. After changing the
+  drawing, run `make app-brand` (macOS: the PNGs are rendered by
+  `brand/svg2png.swift`).
 - **Android 8+:** adaptive icon (`mipmap-anydpi-v26`), with a monochrome
   layer for the themed icons of Android 13+. The drawing fits the circle of
   any icon shape.
 - **Android 7 and older:** round PNGs in `mipmap-*`.
-- **Native splash:** the logo, with no background, centred on the night
-  background. On Android 12+, through the splash attributes in `values-v31` and
+- **Native splash:** the logo, with no background, centred on the deep
+  petrol background. On Android 12+, through the splash attributes in `values-v31` and
   `values-night-v31`; before that, through `launch_background.xml`. In both,
   the logo is 288dp, the size of the Flutter splash.
 - **Animated splash** (`modules/splash`, route `/splash`, the initial route
   set in `main.dart`): it starts with the same picture as the native
   splash, so the switch from Android to Flutter does not show. Then the
-  terminal "takes a payment": four keys are typed like a PIN, the screen
-  lights up and contactless waves leave it. The terminal moves up, the app
-  name and `nrbedin.github.io` appear below it, and everything fades out
+  card "pays": it taps the reader and the waves light up one after the
+  other, from the card out, twice. The mark moves up, the app name and `nrbedin.github.io` appear below it, and everything fades out
   before the checkout opens (2.6 s). With Android's "remove animations" on,
   it shows only the final picture for a moment. The app tests start
   straight at `/`.
 - The Material theme (`core/theme/brand_theme.dart`) uses the same
-  palette: violet app bar and buttons, a violet gradient card for the
-  amount and the receipt header, payment methods as cards with icons, the
-  terminal display on night with mint text, and `SuccessColors` (a
+  palette: petrol app bar and buttons (lime buttons in the dark theme), a
+  petrol gradient card for the amount and the receipt header, payment
+  methods as cards with icons, the terminal display on deep petrol with
+  lime text, and `SuccessColors` (a
   `ThemeExtension`) for approved. Errors keep Material's red.
 
 ## Structure

@@ -3,7 +3,7 @@
     <!-- Android 12+ splash: the logo, with no background, on the dark brand
          colour, in light and dark mode (values-night-v31 is the same). -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowSplashScreenBackground">@color/brand_night</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_deep</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">

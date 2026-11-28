@@ -13,10 +13,12 @@ trap 'rm -rf "$TMP"' EXIT
 python3 "$BRAND/draw.py" "$TMP"
 swiftc -O "$BRAND/svg2png.swift" -o "$TMP/svg2png"
 
-# Previews, kept in the repo. logo.png has a transparent background.
-cp "$TMP/icon.svg" "$TMP/logo.svg" "$TMP/splash.svg" "$BRAND/"
+# Previews, kept in the repo. The logos have a transparent background:
+# logo.png for light backgrounds, logo-dark.png for dark ones.
+cp "$TMP/icon.svg" "$TMP/logo.svg" "$TMP/logo-dark.svg" "$TMP/splash.svg" "$BRAND/"
 "$TMP/svg2png" "$TMP/icon.svg" "$BRAND/icon.png" 512
 "$TMP/svg2png" "$TMP/logo.svg" "$BRAND/logo.png" 512
+"$TMP/svg2png" "$TMP/logo-dark.svg" "$BRAND/logo-dark.png" 512
 
 # Flutter animated splash: the same paths, in Dart.
 DART_OUT="$BRAND/../lib/app/modules/splash/presentation/widgets/brand_logo_paths.dart"

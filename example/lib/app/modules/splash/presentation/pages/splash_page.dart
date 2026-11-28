@@ -5,13 +5,14 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/brand_theme.dart';
+import '../widgets/brand_logo_paths.dart';
 import '../widgets/splash_logo_painter.dart';
 
 /// Animated splash, shown once when the app opens.
 ///
 /// It starts with the same picture as the native splash (the logo, 288
-/// logical pixels, centred on the night brand colour), so the switch from
-/// Android to Flutter does not show. Then the terminal "takes a payment"
+/// logical pixels, centred on the deep brand colour), so the switch from
+/// Android to Flutter does not show. Then the card "pays"
 /// (see [SplashLogoPainter]), moves up, the app name appears below it, and
 /// everything fades out before [onFinished].
 ///
@@ -52,7 +53,16 @@ class _SplashPageState extends State<SplashPage>
   static const _fadeOut = Interval(0.90, 1.0, curve: Curves.easeIn);
 
   /// How far the logo moves up, in logical pixels.
-  static const _liftDistance = 56.0;
+  static const _liftDistance = 44.0;
+
+  /// Distance from the centre of the logo to the bottom of the mark.
+  static const _markBottom = BrandLogoPaths.markHalfHeight *
+      SplashPage.logoSize /
+      BrandLogoPaths.viewport;
+
+  /// Distance from the centre of the logo to the title and the subtitle.
+  static const _titleY = _markBottom + 40;
+  static const _subtitleY = _titleY + 36;
 
   @override
   void didChangeDependencies() {
@@ -82,11 +92,11 @@ class _SplashPageState extends State<SplashPage>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: BrandColors.night,
+        systemNavigationBarColor: BrandColors.deep,
       ),
       child: Scaffold(
         key: const Key('splash'),
-        backgroundColor: BrandColors.night,
+        backgroundColor: BrandColors.deep,
         body: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
@@ -109,17 +119,15 @@ class _SplashPageState extends State<SplashPage>
                       ),
                     ),
                   ),
-                  // Below the terminal: its bottom is 77 px under the centre
-                  // of the logo.
                   Center(
                     child: Transform.translate(
-                      offset: Offset(0, 112 - lift + 16 * (1 - title)),
+                      offset: Offset(0, _titleY - lift + 16 * (1 - title)),
                       child: Opacity(
                         opacity: title,
                         child: Text(
                           context.l10n.appTitle,
                           style: textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
+                            color: BrandColors.mist,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
                           ),
@@ -129,13 +137,14 @@ class _SplashPageState extends State<SplashPage>
                   ),
                   Center(
                     child: Transform.translate(
-                      offset: Offset(0, 148 - lift + 16 * (1 - subtitle)),
+                      offset:
+                          Offset(0, _subtitleY - lift + 16 * (1 - subtitle)),
                       child: Opacity(
                         opacity: subtitle,
                         child: Text(
                           'nrbedin.github.io',
                           style: textTheme.titleSmall?.copyWith(
-                            color: BrandColors.mint,
+                            color: BrandColors.lime,
                             letterSpacing: 1.2,
                           ),
                         ),

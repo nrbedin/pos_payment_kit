@@ -47,15 +47,15 @@ First release.
   cancellation.
 - **Settings:** gateway, terminal id and timeout. Applying calls `dispose` and
   `initialize`; the settings are saved.
-- Brand icon and splash (a POS terminal with "nrbedin" on the screen):
+- Brand icon and splash (the nrbedin mark, a card with contactless waves):
   adaptive icon with a themed (monochrome) layer, Android 12+ splash and the
   older splash, all vectors generated from `example/brand/draw.py`
-  (`make app-brand`). Palette: violet, mint and a night background, also
+  (`make app-brand`). Palette: petrol, lime, deep petrol and mist, also
   in the Material theme (gradient amount and receipt cards, payment method
-  cards with icons, mint terminal display, `SuccessColors` for approved).
+  cards with icons, lime terminal display, `SuccessColors` for approved).
 - Animated splash in Flutter (`/splash`): it continues the native splash
-  (the logo with no background) with a PIN, contactless waves and the app
-  name, then opens the checkout. Respects "remove animations".
+  (the logo with no background) with the card tapping the reader, pulsing
+  contactless waves and the app name, then opens the checkout. Respects "remove animations".
 
 ### Tooling
 

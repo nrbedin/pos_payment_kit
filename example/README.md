@@ -1,6 +1,6 @@
 # pos_checkout_demo
 
-<img src="brand/icon.png" alt="Ícone do app: uma maquininha com nrbedin na tela" width="96">
+<img src="brand/icon.png" alt="Ícone do app: a marca nrbedin, um cartão com ondas de aproximação" width="96">
 
 🇧🇷 Português · 🇺🇸 [English](README.en.md)
 
@@ -43,34 +43,38 @@ make app-release-apk  # APK de release, assinado com a chave de debug
 
 ## Ícone e splash
 
-O ícone é uma maquininha verde-menta com "nrbedin" na tela, sobre roxo. A
-paleta: roxo `#5B21B6` (estrutura e ações), verde-menta `#2DD4BF` (a
-maquininha, sucesso e pagamento aprovado) e o fundo noturno `#140B2E`.
+O ícone é a marca nrbedin: um cartão lima com ondas de aproximação, sobre
+petróleo. A paleta: petróleo `#0B4F5C` (estrutura e ações), lima `#C6F432`
+(a marca, o visor do terminal, sucesso e pagamento aprovado), petróleo
+escuro `#062A30` (a splash e os fundos escuros) e névoa `#EAF2EE` (texto
+sobre fundo escuro).
 
 - Tudo sai de um só desenho, `brand/draw.py`, que gera os vetores do Android,
-  os PNGs e os paths em Dart da splash animada. O `brand/logo.png` é o logo
-  com fundo transparente. Depois de mudar o desenho, rode `make app-brand` (macOS: os
+  os PNGs e os paths em Dart da splash animada. O `brand/logo.png` (para fundo
+  claro) e o `brand/logo-dark.png` (para fundo escuro) são a marca com fundo
+  transparente. Depois de mudar o desenho, rode `make app-brand` (macOS: os
   PNGs são gerados pelo `brand/svg2png.swift`).
 - **Android 8+:** ícone adaptativo (`mipmap-anydpi-v26`), com uma camada
   monocromática para os ícones temáticos do Android 13+. O desenho cabe no
   círculo de qualquer formato de ícone.
 - **Android 7 e anteriores:** PNGs redondos em `mipmap-*`.
-- **Splash nativa:** o logo, sem fundo, centralizado no fundo noturno.
+- **Splash nativa:** o logo, sem fundo, centralizado no petróleo escuro.
   No Android 12+, pelos atributos de splash em `values-v31` e
   `values-night-v31`; antes, pelo `launch_background.xml`. Nos dois casos, o
   logo tem 288dp, o mesmo tamanho da splash em Flutter.
 - **Splash animada** (`modules/splash`, rota `/splash`, a rota inicial do
   `main.dart`): começa com a mesma imagem da splash nativa, então a troca do
-  Android para o Flutter não aparece. Depois, a maquininha "faz um
-  pagamento": quatro teclas são digitadas como uma senha, a tela acende e
-  saem ondas de aproximação. A maquininha sobe, o nome do app e
+  Android para o Flutter não aparece. Depois, o cartão "paga":
+  encosta na maquininha e as ondas acendem uma depois da outra, do cartão
+  para fora, duas vezes. A marca sobe, o nome do app e
   `nrbedin.github.io` aparecem embaixo, e tudo some antes de abrir o
   checkout (2,6 s). Com "remover animações" ligado no Android, mostra só a
   imagem final por um instante. Os testes do app começam direto em `/`.
 - O tema do Material (`core/theme/brand_theme.dart`) usa a mesma paleta:
-  barra e botões em roxo, um cartão em degradê roxo para o valor e o
-  cabeçalho do comprovante, os métodos de pagamento como cartões com
-  ícone, o visor do terminal em fundo noturno com texto verde-menta, e o
+  barra e botões em petróleo (botões lima no tema escuro), um cartão em
+  degradê petróleo para o valor e o cabeçalho do comprovante, os métodos de
+  pagamento como cartões com ícone, o visor do terminal em petróleo escuro
+  com texto lima, e o
   `SuccessColors` (uma `ThemeExtension`) para aprovado. Os erros continuam
   no vermelho do Material.
 

@@ -1,38 +1,38 @@
-"""Brand mark for pos_checkout_demo: a POS terminal with "nrbedin" on its
-screen. One source of geometry, written as SVG (previews, PNG icons), as
-Android vector drawables and as Dart paths (the animated splash). Run generate.sh (or `make app-brand`) after a
-change. Canvas: 108x108 (adaptive icon), content inside the
-66-unit safe circle around (54, 54)."""
+"""Brand mark for pos_checkout_demo: the nrbedin mark, a payment card with
+contactless waves. One source of geometry, written as SVG (previews, PNG
+icons), as Android vector drawables and as Dart paths (the animated
+splash). Run generate.sh (or `make app-brand`) after a change.
+
+The mark is drawn in its own units (the nrbedin logo's) and placed on the
+108x108 canvas of the adaptive icon, inside the 66-unit safe circle around
+(54, 54)."""
+import math
 import os
 import re
 import sys
 
-VIOLET = "#5B21B6"    # icon background, app primary
-NIGHT = "#140B2E"     # splash background, terminal screen
-MINT = "#2DD4BF"      # the terminal and the text
+PETROL = "#0B4F5C"    # icon background, app primary
+DEEP = "#062A30"      # splash background, terminal display
+LIME = "#C6F432"      # the mark on dark backgrounds, accent
 
-# Terminal body and screen.
-BODY = (32, 25, 76, 83, 9)       # x0, y0, x1, y1, radius
-SCREEN = (36, 29, 72, 54, 3.5)
-KEYS = [(x, y) for y in (60, 68, 76) for x in (43, 54, 65)]
-KEY_R = 2.6
+# The mark, in its own units. The card is tilted by CARD_ANGLE around
+# CARD_PIVOT; the waves are not.
+CARD = (10, 34, 66, 72, 7)          # x0, y0, x1, y1, radius
+CHIP = (18, 43, 30, 52, 2)
+STRIPE = (18, 61, 40, 65, 2)
+STRIPE_OPACITY = 0.55               # of the chip colour, on the card
+CARD_ANGLE = -12                    # degrees
+CARD_PIVOT = (40, 54)
+WAVES = [                           # (x, y top, y bottom, radius)
+    (72, 36, 60, 16),
+    (80, 29, 67, 26),
+    (88, 22, 74, 36),
+]
+WAVE_STROKE = 5.5
 
-# Monospace lowercase glyphs: cell 10 wide, x-height 10, ascender 15,
-# baseline y=0 (up is negative), stroke 2.4.
-GLYPHS = {
-    "n": "M2,-10 V0 M2,-6.5 A3,3.5 0 0 1 8,-6.5 V0",
-    "r": "M2,-10 V0 M2,-5.5 C2,-8.5 4.5,-10 8,-9.6",
-    "b": "M2,-15 V0 M2,-5 A3,5 0 1 1 8,-5 A3,5 0 1 1 2,-5",
-    "e": "M2,-5 H8 A3,5 0 1 0 7.3,-1.8",
-    "d": "M8,-15 V0 M8,-5 A3,5 0 1 0 2,-5 A3,5 0 1 0 8,-5",
-    "i": "M5,-10 V0",
-}
-STROKE = 2.8
-TEXT = "nrbedin"
-SCALE = 0.46
-# Glyph extents: x 0.8..69.2, y -15.4..1.2 -> centred on the screen.
-TX = 54 - 35 * SCALE
-TY = (SCREEN[1] + SCREEN[3]) / 2 + 7.1 * SCALE
+# Largest distance from the canvas centre to any ink, in canvas units. The
+# safe circle is 33; a little margin keeps the mark off its edge.
+FIT_RADIUS = 31.5
 
 
 def rrect(x0, y0, x1, y1, r):
@@ -41,134 +41,152 @@ def rrect(x0, y0, x1, y1, r):
             f"V{y0+r} A{r},{r} 0 0 1 {x0+r},{y0} Z")
 
 
-def circle(cx, cy, r):
-    return f"M{cx-r},{cy} A{r},{r} 0 1 0 {cx+r},{cy} A{r},{r} 0 1 0 {cx-r},{cy} Z"
+def wave_d(x, y0, y1, r):
+    return f"M{x},{y0} A{r},{r} 0 0 1 {x},{y1}"
 
 
-def text_strokes():
-    """Stroke paths of the text, in glyph units, each shifted to its cell."""
-    out = []
-    for i, ch in enumerate(TEXT):
-        d = GLYPHS[ch]
-        out.append((i * 10, d))
-    return out
+def wave_centre(x, y0, y1, r):
+    """Centre of a wave: its arc bulges to the right."""
+    half = (y1 - y0) / 2
+    return x - math.sqrt(r * r - half * half), (y0 + y1) / 2
 
 
-def dots():
-    """The i dot, filled, in glyph units."""
-    return [circle(i * 10 + 5, -14, 1.4) for i, ch in enumerate(TEXT) if ch == "i"]
+def ink_points():
+    """Points on the outline of every shape, with the stroke width, in mark
+    units: enough to measure the mark."""
+    pts = []
+    a = math.radians(CARD_ANGLE)
+    px, py = CARD_PIVOT
+    x0, y0, x1, y1, r = CARD
+    for cx, cy, sx, sy in [(x0 + r, y0 + r, -1, -1), (x1 - r, y0 + r, 1, -1),
+                           (x0 + r, y1 - r, -1, 1), (x1 - r, y1 - r, 1, 1)]:
+        for k in range(11):
+            t = math.pi / 2 * k / 10
+            x, y = cx + sx * r * math.cos(t), cy + sy * r * math.sin(t)
+            dx, dy = x - px, y - py
+            pts.append((px + dx * math.cos(a) - dy * math.sin(a),
+                        py + dx * math.sin(a) + dy * math.cos(a)))
+    for x, ya, yb, r in WAVES:
+        cx, cy = wave_centre(x, ya, yb, r)
+        start, end = math.atan2(ya - cy, x - cx), math.atan2(yb - cy, x - cx)
+        for k in range(41):
+            t = start + (end - start) * k / 40
+            for rr in (r - WAVE_STROKE / 2, r + WAVE_STROKE / 2):
+                pts.append((cx + rr * math.cos(t), cy + rr * math.sin(t)))
+        for ex, ey in [(x, ya), (x, yb)]:          # round caps
+            for k in range(16):
+                t = 2 * math.pi * k / 16
+                pts.append((ex + WAVE_STROKE / 2 * math.cos(t),
+                            ey + WAVE_STROKE / 2 * math.sin(t)))
+    return pts
 
 
-def shift(d, dx):
-    """Shift every absolute x of a path made of M/H/V/A/C commands."""
-    toks, out, cmd = re.findall(r"[A-Za-z]|-?[0-9.]+", d), [], None
-    i = 0
-    while i < len(toks):
-        t = toks[i]
-        if t[0].isalpha():
-            cmd = t
-            out.append(t)
-            i += 1
-            continue
-        if cmd in ("M", "L"):
-            out += [f"{float(toks[i])+dx:g},{toks[i+1]}"]; i += 2
-        elif cmd == "H":
-            out += [f"{float(t)+dx:g}"]; i += 1
-        elif cmd == "V":
-            out += [t]; i += 1
-        elif cmd == "C":
-            for _ in range(3):
-                out += [f"{float(toks[i])+dx:g},{toks[i+1]}"]; i += 2
-        elif cmd == "A":
-            out += [f"{toks[i]},{toks[i+1]} {toks[i+2]} {toks[i+3]} {toks[i+4]} "
-                    f"{float(toks[i+5])+dx:g},{toks[i+6]}"]; i += 7
-        else:
-            raise ValueError(cmd)
-    return " ".join(out)
+def placement():
+    """Scale and offset that centre the mark's box on (54, 54) and fit it
+    in FIT_RADIUS."""
+    pts = ink_points()
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    far = max(math.hypot(x - mx, y - my) for x, y in pts)
+    scale = FIT_RADIUS / far
+    half_height = (max(ys) - min(ys)) / 2 * scale
+    return scale, 54 - mx * scale, 54 - my * scale, half_height
 
 
-TEXT_D = " ".join(shift(d, dx) for dx, d in text_strokes())
-DOT_D = " ".join(dots())
-KEYS_D = " ".join(circle(x, y, KEY_R) for x, y in KEYS)
-BODY_D = rrect(*BODY)
-SCREEN_D = rrect(*SCREEN)
-GT = f"translate({TX:.3f} {TY:.3f}) scale({SCALE})"
+SCALE, TX, TY, HALF_HEIGHT = placement()
+
+CARD_D = rrect(*CARD)
+CHIP_D = rrect(*CHIP)
+STRIPE_D = rrect(*STRIPE)
+WAVE_DS = [wave_d(*w) for w in WAVES]
+GT = f"translate({TX:.3f} {TY:.3f}) scale({SCALE:.4f})"
+CARD_T = f"rotate({CARD_ANGLE} {CARD_PIVOT[0]} {CARD_PIVOT[1]})"
 
 
-def svg(background, size=432, splash=False):
-    """background: 'full' (square), 'round' (rounded square), 'circle',
-    or None (foreground only)."""
+def svg(background, card, inner, size=1024, viewbox="0 0 108 108",
+        stripe=STRIPE_OPACITY):
+    """background: a colour for the whole canvas, 'circle' (the launcher
+    icon) or None. card: colour of the card and waves; inner: of the chip
+    and stripe."""
     bg = ""
-    if background == "full":
-        bg = f'<rect width="108" height="108" fill="{VIOLET}"/>'
-    elif background == "round":
-        bg = f'<rect width="108" height="108" rx="24" fill="{VIOLET}"/>'
-    elif background == "circle":
-        bg = f'<circle cx="54" cy="54" r="54" fill="{VIOLET}"/>'
-    page = f'<rect width="108" height="108" fill="{NIGHT}"/>' if splash else ""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="{size}" height="{size}">
-{page}{bg}
-<path d="{BODY_D}" fill="{MINT}"/>
-<path d="{SCREEN_D}" fill="{NIGHT}"/>
-<path d="{KEYS_D}" fill="{NIGHT}"/>
+    if background == "circle":
+        bg = f'<circle cx="54" cy="54" r="54" fill="{PETROL}"/>'
+    elif background:
+        bg = f'<rect width="108" height="108" fill="{background}"/>'
+    waves = "".join(f'<path d="{d}"/>' for d in WAVE_DS)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewbox}" width="{size}" height="{size}">
+{bg}
 <g transform="{GT}">
-<path d="{TEXT_D}" fill="none" stroke="{MINT}" stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="{DOT_D}" fill="{MINT}"/>
+<g transform="{CARD_T}">
+<path d="{CARD_D}" fill="{card}"/>
+<path d="{CHIP_D}" fill="{inner}"/>
+<path d="{STRIPE_D}" fill="{inner}" fill-opacity="{stripe}"/>
+</g>
+<g fill="none" stroke="{card}" stroke-width="{WAVE_STROKE}" stroke-linecap="round">{waves}</g>
 </g>
 </svg>
 """
 
 
-def text_group(color, fill_attr="strokeColor"):
-    return f"""    <group
-        android:translateX="{TX:.3f}"
-        android:translateY="{TY:.3f}"
-        android:scaleX="{SCALE}"
-        android:scaleY="{SCALE}">
-        <path
-            android:pathData="{TEXT_D}"
-            android:strokeColor="{color}"
-            android:strokeWidth="{STROKE}"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:fillColor="{color}"
-            android:pathData="{DOT_D}" />
-    </group>"""
-
-
 HEADER = "<!-- Generated by example/brand/draw.py. Do not edit by hand. -->\n"
 
 
-def vector(width_dp, body, extra_before=""):
+def vector(width_dp, body):
     return f"""<?xml version="1.0" encoding="utf-8"?>
 {HEADER}<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="{width_dp}dp"
     android:height="{width_dp}dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-{extra_before}{body}
+    <group
+        android:translateX="{TX:.3f}"
+        android:translateY="{TY:.3f}"
+        android:scaleX="{SCALE:.4f}"
+        android:scaleY="{SCALE:.4f}">
+{body}
+    </group>
 </vector>
 """
 
 
+def card_group(paths):
+    return f"""        <group
+            android:rotation="{CARD_ANGLE}"
+            android:pivotX="{CARD_PIVOT[0]}"
+            android:pivotY="{CARD_PIVOT[1]}">
+{paths}
+        </group>"""
+
+
+def waves_xml(color):
+    return "\n".join(f"""        <path
+            android:pathData="{d}"
+            android:strokeColor="{color}"
+            android:strokeWidth="{WAVE_STROKE}"
+            android:strokeLineCap="round" />""" for d in WAVE_DS)
+
+
 def foreground_body():
-    return f"""    <path
-        android:fillColor="@color/brand_mint"
-        android:pathData="{BODY_D}" />
-    <path
-        android:fillColor="@color/brand_night"
-        android:pathData="{SCREEN_D} {KEYS_D}" />
-{text_group('@color/brand_mint')}"""
+    return card_group(f"""            <path
+                android:fillColor="@color/brand_lime"
+                android:pathData="{CARD_D}" />
+            <path
+                android:fillColor="@color/brand_petrol"
+                android:pathData="{CHIP_D}" />
+            <path
+                android:fillAlpha="{STRIPE_OPACITY}"
+                android:fillColor="@color/brand_petrol"
+                android:pathData="{STRIPE_D}" />""") + "\n" + waves_xml(
+        "@color/brand_lime")
 
 
 def monochrome_body():
-    # One colour: the screen and keys are holes in the body (evenOdd).
-    return f"""    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="{BODY_D} {SCREEN_D} {KEYS_D}" />
-{text_group('#FFFFFFFF')}"""
+    # One colour: the chip and the stripe are holes in the card (evenOdd).
+    return card_group(f"""            <path
+                android:fillColor="#FFFFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="{CARD_D} {CHIP_D} {STRIPE_D}" />""") + "\n" + \
+        waves_xml("#FFFFFFFF")
 
 
 def dart_path(d):
@@ -212,47 +230,54 @@ def dart_path(d):
 
 
 def dart_file():
-    keys = ", ".join(f"Offset({x:g}, {y:g})" for x, y in KEYS)
+    waves = ",\n".join(f"        {dart_path(d)}" for d in WAVE_DS)
     return f"""// Generated by example/brand/draw.py. Do not edit by hand.
 
 import 'dart:ui';
 
-/// Geometry of the brand logo (a POS terminal with "nrbedin" on the
-/// screen), in the 108x108 canvas of the app icon. The same drawing as the
-/// icon and the native splash.
+/// Geometry of the brand mark (a payment card with contactless waves): the
+/// same drawing as the app icon and the native splash.
+///
+/// The shapes are in the mark's own units; [markOffset] and [markScale]
+/// place them on the 108x108 canvas of the app icon.
 abstract final class BrandLogoPaths {{
   /// Size of the canvas.
   static const viewport = 108.0;
 
-  /// Terminal body.
-  static Path body() => {dart_path(BODY_D)};
+  /// Mark units to canvas units.
+  static const markScale = {SCALE:.4f};
 
-  /// Screen.
-  static Path screen() => {dart_path(SCREEN_D)};
+  /// Where the mark's origin is on the canvas.
+  static const markOffset = Offset({TX:.3f}, {TY:.3f});
 
-  /// Centres of the keys, row by row.
-  static const keys = [{keys}];
+  /// Half the height of the mark, in canvas units, from the canvas centre.
+  static const markHalfHeight = {HALF_HEIGHT:.3f};
 
-  /// Radius of a key.
-  static const keyRadius = {KEY_R};
+  /// Card, before its tilt.
+  static Path card() => {dart_path(CARD_D)};
 
-  /// Strokes of the text, in glyph units (see [textOffset], [textScale]).
-  static Path text() => {dart_path(TEXT_D)};
+  /// Chip on the card.
+  static Path chip() => {dart_path(CHIP_D)};
 
-  /// Dots of the letter i, filled, in glyph units.
-  static Path textDots() => {dart_path(DOT_D)};
+  /// Stripe on the card.
+  static Path stripe() => {dart_path(STRIPE_D)};
 
-  /// Stroke width of the text, in glyph units.
-  static const textStroke = {STROKE};
+  /// Opacity of the stripe, in the chip colour.
+  static const stripeOpacity = {STRIPE_OPACITY};
 
-  /// Position of the text baseline on the canvas.
-  static const textOffset = Offset({TX:.3f}, {TY:.3f});
+  /// Tilt of the card, in degrees, around [cardPivot].
+  static const cardAngle = {CARD_ANGLE}.0;
 
-  /// Glyph units to canvas units.
-  static const textScale = {SCALE};
+  /// Centre of the card's tilt.
+  static const cardPivot = Offset({CARD_PIVOT[0]}, {CARD_PIVOT[1]});
 
-  /// Width of the text in glyph units ({TEXT!r}: 10 per letter).
-  static const textWidth = {len(TEXT) * 10}.0;
+  /// Contactless waves, from the smallest; stroked.
+  static List<Path> waves() => [
+{waves},
+      ];
+
+  /// Stroke width of the waves.
+  static const waveStroke = {WAVE_STROKE};
 }}
 """
 
@@ -262,18 +287,18 @@ def main(out):
     files = {
         # The launcher shows the 72x72 centre of the 108 canvas; the legacy
         # PNG icons (Android 7 and older) are that same circle.
-        "icon.svg": svg("circle", 1024).replace(
-            'viewBox="0 0 108 108"', 'viewBox="18 18 72 72"').replace(
+        "icon.svg": svg("circle", LIME, PETROL, viewbox="18 18 72 72").replace(
             'r="54"', 'r="36"'),
-        # The logo alone, on a transparent background.
-        "logo.svg": svg(None, 1024).replace(
-            'viewBox="0 0 108 108"', 'viewBox="20 20 68 68"'),
-        "splash.svg": svg(None, 1024, splash=True),
+        # The mark alone, transparent: petrol for light backgrounds, lime for
+        # dark ones.
+        "logo.svg": svg(None, PETROL, LIME, viewbox="20 28 68 52", stripe=1),
+        "logo-dark.svg": svg(None, LIME, PETROL, viewbox="20 28 68 52"),
+        "splash.svg": svg(DEEP, LIME, PETROL),
         "ic_launcher_foreground.xml": vector(108, foreground_body()),
         "ic_launcher_monochrome.xml": vector(108, monochrome_body()),
         # Splash logo, with no background: 288dp, the size Android 12+ uses
-        # for a splash icon without a background, so the terminal has the
-        # same size on every version and in the Flutter splash.
+        # for a splash icon without a background, so the mark has the same
+        # size on every version and in the Flutter splash.
         "splash_logo.xml": vector(288, foreground_body()),
         "brand_logo_paths.dart": dart_file(),
     }

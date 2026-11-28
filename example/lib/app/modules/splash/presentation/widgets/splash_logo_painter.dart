@@ -6,13 +6,15 @@ import 'package:flutter/rendering.dart';
 import '../../../../core/theme/brand_theme.dart';
 import 'brand_logo_paths.dart';
 
-/// Paints the brand logo at one moment of the splash animation.
+/// Paints the brand mark at one moment of the splash animation.
 ///
 /// At [progress] 0 it is the same picture as the native splash, so the
 /// switch from the native splash to Flutter does not show. Then:
 ///
-/// 1. four keys are pressed, like a PIN;
-/// 2. the screen lights up and contactless waves leave the terminal.
+/// 1. the card taps the reader: it slides towards the waves, straightens a
+///    little and goes back;
+/// 2. the waves dim and light up one after the other, from the card out,
+///    twice, then stay lit.
 class SplashLogoPainter extends CustomPainter {
   /// Creates the painter for [progress], from 0 to 1.
   const SplashLogoPainter(this.progress);
@@ -20,98 +22,86 @@ class SplashLogoPainter extends CustomPainter {
   /// Animation progress, from 0 to 1.
   final double progress;
 
-  /// Keys pressed in order (indexes in [BrandLogoPaths.keys]) and when.
-  static const _presses = [(0, 0.06), (4, 0.14), (8, 0.22), (6, 0.30)];
-  static const _pressLength = 0.10;
+  /// When the card taps the reader.
+  static const _tapStart = 0.04;
+  static const _tapLength = 0.24;
 
-  /// When the screen lights up.
-  static const _screenLight = Interval(0.38, 0.50, curve: Curves.easeOut);
+  /// How far the card slides (mark units) and straightens (degrees).
+  static const _tapDistance = 5.0;
+  static const _tapTurn = 6.0;
 
-  /// Start of each wave, and how long it lasts.
-  static const _waves = [0.40, 0.50, 0.60];
-  static const _waveLength = 0.32;
+  /// The waves dim, pulse, then light up again.
+  static const _dim = Interval(0.02, 0.10, curve: Curves.easeOut);
+  static const _undim = Interval(0.50, 0.60, curve: Curves.easeIn);
+  static const _dimOpacity = 0.2;
 
-  /// Centre of the waves, above the terminal.
-  static const _waveCentre = Offset(54, 22);
+  /// Start of each sweep of the waves, the delay from one wave to the next,
+  /// and how long a wave stays lit.
+  static const _sweeps = [0.10, 0.28];
+  static const _waveDelay = 0.05;
+  static const _pulseLength = 0.12;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / BrandLogoPaths.viewport);
-
-    _paintWaves(canvas);
-    canvas.drawPath(BrandLogoPaths.body(), Paint()..color = BrandColors.mint);
-
-    final light = _screenLight.transform(progress);
-    canvas.drawPath(
-      BrandLogoPaths.screen(),
-      Paint()
-        ..color = Color.lerp(BrandColors.night, BrandColors.violet, light)!,
+    canvas.translate(
+      BrandLogoPaths.markOffset.dx,
+      BrandLogoPaths.markOffset.dy,
     );
-
-    for (var i = 0; i < BrandLogoPaths.keys.length; i++) {
-      final press = _pressOf(i);
-      canvas.drawCircle(
-        BrandLogoPaths.keys[i],
-        BrandLogoPaths.keyRadius,
-        Paint()
-          ..color =
-              Color.lerp(BrandColors.night, const Color(0xFFFFFFFF), press)!,
-      );
-    }
-
-    _paintText(canvas);
+    canvas.scale(BrandLogoPaths.markScale);
+    _paintWaves(canvas);
+    _paintCard(canvas);
     canvas.restore();
   }
 
-  /// 0 when the key is up, 1 at the bottom of its press.
-  double _pressOf(int key) {
-    for (final (index, start) in _presses) {
-      if (index != key) continue;
-      final t = (progress - start) / _pressLength;
-      if (t > 0 && t < 1) return math.sin(math.pi * t);
-    }
-    return 0;
+  /// A bump from 0 up to 1 and back, over [length] from [start].
+  double _bump(double start, double length) {
+    final t = (progress - start) / length;
+    return t > 0 && t < 1 ? math.sin(math.pi * t) : 0;
   }
 
-  void _paintText(Canvas canvas) {
+  void _paintCard(Canvas canvas) {
+    final tap = _bump(_tapStart, _tapLength);
+    final pivot = BrandLogoPaths.cardPivot;
+    final angle = BrandLogoPaths.cardAngle + _tapTurn * tap;
     canvas.save();
-    canvas.translate(
-      BrandLogoPaths.textOffset.dx,
-      BrandLogoPaths.textOffset.dy,
-    );
-    canvas.scale(BrandLogoPaths.textScale);
+    canvas.translate(pivot.dx + _tapDistance * tap, pivot.dy);
+    canvas.rotate(angle * math.pi / 180);
+    canvas.translate(-pivot.dx, -pivot.dy);
+    canvas.drawPath(BrandLogoPaths.card(), Paint()..color = BrandColors.lime);
     canvas.drawPath(
-      BrandLogoPaths.text(),
+      BrandLogoPaths.chip(),
+      Paint()..color = BrandColors.petrol,
+    );
+    canvas.drawPath(
+      BrandLogoPaths.stripe(),
       Paint()
-        ..color = BrandColors.mint
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = BrandLogoPaths.textStroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawPath(
-      BrandLogoPaths.textDots(),
-      Paint()..color = BrandColors.mint,
+        ..color = BrandColors.petrol.withValues(
+          alpha: BrandLogoPaths.stripeOpacity,
+        ),
     );
     canvas.restore();
   }
 
   void _paintWaves(Canvas canvas) {
-    for (final start in _waves) {
-      final t = (progress - start) / _waveLength;
-      if (t <= 0 || t >= 1) continue;
-      final eased = Curves.easeOut.transform(t);
-      final radius = 6 + 18 * eased;
-      canvas.drawArc(
-        Rect.fromCircle(center: _waveCentre, radius: radius),
-        -5 * math.pi / 6,
-        2 * math.pi / 3,
-        false,
+    final dim = _dim.transform(progress) * (1 - _undim.transform(progress));
+    final rest = 1 - dim * (1 - _dimOpacity);
+    final waves = BrandLogoPaths.waves();
+    for (var i = 0; i < waves.length; i++) {
+      var opacity = rest;
+      for (final sweep in _sweeps) {
+        opacity = math.max(
+          opacity,
+          _bump(sweep + i * _waveDelay, _pulseLength),
+        );
+      }
+      canvas.drawPath(
+        waves[i],
         Paint()
-          ..color = BrandColors.mint.withValues(alpha: 1 - t)
+          ..color = BrandColors.lime.withValues(alpha: opacity)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4
+          ..strokeWidth = BrandLogoPaths.waveStroke
           ..strokeCap = StrokeCap.round,
       );
     }

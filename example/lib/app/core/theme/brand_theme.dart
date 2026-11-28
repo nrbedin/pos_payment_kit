@@ -3,29 +3,30 @@ import 'package:flutter/material.dart';
 /// Brand colours, the same as the app icon and the splash
 /// (`android/app/src/main/res/values/colors.xml`).
 abstract final class BrandColors {
-  /// Primary violet: app bar, buttons, icon background.
-  static const violet = Color(0xFF5B21B6);
+  /// Petrol: app bar, buttons, icon background.
+  static const petrol = Color(0xFF0B4F5C);
 
-  /// Lighter violet, the start of the gradients.
-  static const violetLight = Color(0xFF7C3AED);
+  /// Lighter petrol, the start of the gradients.
+  static const petrolLight = Color(0xFF13707F);
 
-  /// Deep violet, the end of the gradients.
-  static const violetDeep = Color(0xFF3B0F7A);
+  /// Deep petrol: splash background, terminal display, end of the gradients.
+  static const deep = Color(0xFF062A30);
 
-  /// Night: splash background and the terminal display.
-  static const night = Color(0xFF140B2E);
+  /// Lime accent: the mark on dark backgrounds, success and approved
+  /// payments.
+  static const lime = Color(0xFFC6F432);
 
-  /// Mint accent: the terminal, success and approved payments.
-  static const mint = Color(0xFF2DD4BF);
+  /// Lime dark enough for text on a light background.
+  static const limeDeep = Color(0xFF4D7C0F);
 
-  /// Mint dark enough for text on a light background.
-  static const mintDeep = Color(0xFF0F766E);
+  /// Mist: text on dark backgrounds, light scaffold.
+  static const mist = Color(0xFFEAF2EE);
 
   /// Gradient of the hero cards (amount, receipt header).
   static const heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [violetLight, violet, violetDeep],
+    colors: [petrolLight, petrol, deep],
   );
 }
 
@@ -54,17 +55,17 @@ class SuccessColors extends ThemeExtension<SuccessColors> {
   final Color onContainer;
 
   static const _light = SuccessColors(
-    success: BrandColors.mintDeep,
+    success: BrandColors.limeDeep,
     onSuccess: Colors.white,
-    container: Color(0xFFCCFBF1),
-    onContainer: Color(0xFF134E4A),
+    container: Color(0xFFECFCCB),
+    onContainer: Color(0xFF365314),
   );
 
   static const _dark = SuccessColors(
-    success: BrandColors.mint,
-    onSuccess: Color(0xFF042F2E),
-    container: Color(0xFF134E4A),
-    onContainer: Color(0xFFCCFBF1),
+    success: BrandColors.lime,
+    onSuccess: BrandColors.deep,
+    container: Color(0xFF2F4A0B),
+    onContainer: Color(0xFFECFCCB),
   );
 
   /// The colours of the current theme.
@@ -97,8 +98,9 @@ class SuccessColors extends ThemeExtension<SuccessColors> {
   }
 }
 
-/// Material 3 themes in the brand colours: violet for structure and
-/// actions, mint for the terminal and success. Errors keep Material's red.
+/// Material 3 themes in the brand colours: petrol for structure and
+/// actions, lime for the terminal and success (and for actions in the dark
+/// theme). Errors keep Material's red.
 abstract final class BrandTheme {
   /// Corner radius of fields and buttons.
   static const radius = 16.0;
@@ -108,19 +110,19 @@ abstract final class BrandTheme {
 
   /// Light theme.
   static ThemeData light() {
-    final colors = ColorScheme.fromSeed(seedColor: BrandColors.violet).copyWith(
-      primary: BrandColors.violet,
+    final colors = ColorScheme.fromSeed(seedColor: BrandColors.petrol).copyWith(
+      primary: BrandColors.petrol,
       onPrimary: Colors.white,
-      secondary: BrandColors.mintDeep,
-      secondaryContainer: const Color(0xFFCCFBF1),
-      onSecondaryContainer: const Color(0xFF134E4A),
-      tertiary: BrandColors.mint,
+      secondary: BrandColors.limeDeep,
+      secondaryContainer: const Color(0xFFECFCCB),
+      onSecondaryContainer: const Color(0xFF365314),
+      tertiary: BrandColors.lime,
       surface: Colors.white,
     );
     return _build(
       colors,
-      scaffold: const Color(0xFFF6F4FB),
-      appBar: BrandColors.violet,
+      scaffold: const Color(0xFFF2F7F4),
+      appBar: BrandColors.petrol,
       success: SuccessColors._light,
     );
   }
@@ -128,22 +130,22 @@ abstract final class BrandTheme {
   /// Dark theme.
   static ThemeData dark() {
     final colors = ColorScheme.fromSeed(
-      seedColor: BrandColors.violet,
+      seedColor: BrandColors.petrol,
       brightness: Brightness.dark,
     ).copyWith(
-      primary: const Color(0xFF8B5CF6),
-      onPrimary: Colors.white,
-      secondary: BrandColors.mint,
-      secondaryContainer: const Color(0xFF134E4A),
-      onSecondaryContainer: const Color(0xFFCCFBF1),
-      tertiary: BrandColors.mint,
-      surface: const Color(0xFF1E1440),
-      surfaceContainerHighest: const Color(0xFF2A1D52),
+      primary: BrandColors.lime,
+      onPrimary: BrandColors.deep,
+      secondary: BrandColors.lime,
+      secondaryContainer: const Color(0xFF2F4A0B),
+      onSecondaryContainer: const Color(0xFFECFCCB),
+      tertiary: BrandColors.lime,
+      surface: const Color(0xFF0B3A44),
+      surfaceContainerHighest: const Color(0xFF124954),
     );
     return _build(
       colors,
-      scaffold: BrandColors.night,
-      appBar: BrandColors.night,
+      scaffold: BrandColors.deep,
+      appBar: BrandColors.deep,
       success: SuccessColors._dark,
     );
   }

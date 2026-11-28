@@ -46,15 +46,15 @@ class ProcessingView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           decoration: BoxDecoration(
-            color: BrandColors.night,
+            color: BrandColors.deep,
             borderRadius: BorderRadius.circular(BrandTheme.cardRadius),
             border: Border.all(
-              color: BrandColors.mint.withValues(alpha: 0.35),
+              color: BrandColors.lime.withValues(alpha: 0.35),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: BrandColors.mint.withValues(alpha: 0.12),
+                color: BrandColors.lime.withValues(alpha: 0.12),
                 blurRadius: 24,
               ),
             ],
@@ -64,7 +64,7 @@ class ProcessingView extends StatelessWidget {
               const Align(
                 alignment: Alignment.centerRight,
                 child:
-                    Icon(Icons.contactless, size: 22, color: BrandColors.mint),
+                    Icon(Icons.contactless, size: 22, color: BrandColors.lime),
               ),
               const SizedBox(height: 8),
               AnimatedSwitcher(
@@ -74,7 +74,7 @@ class ProcessingView extends StatelessWidget {
                   key: ValueKey(state.screenText),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: BrandColors.mint,
+                    color: BrandColors.lime,
                     letterSpacing: 0.3,
                   ),
                 ),

@@ -57,11 +57,11 @@ class ReceiptView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: const BoxDecoration(
-                        color: BrandColors.mint,
+                        color: BrandColors.lime,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.check_rounded,
-                          size: 40, color: BrandColors.night),
+                          size: 40, color: BrandColors.deep),
                     ),
                     const SizedBox(height: 12),
                     Text(

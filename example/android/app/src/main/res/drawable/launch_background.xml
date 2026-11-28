@@ -3,6 +3,6 @@
      dark brand colour. The Flutter splash (modules/splash) then animates it.
      Android 12+ uses the splash attributes in values-v31/styles.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/brand_night" />
+    <item android:drawable="@color/brand_deep" />
     <item android:gravity="center" android:drawable="@drawable/splash_logo" />
 </layer-list>

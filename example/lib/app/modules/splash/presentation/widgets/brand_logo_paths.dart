@@ -2,136 +2,106 @@
 
 import 'dart:ui';
 
-/// Geometry of the brand logo (a POS terminal with "nrbedin" on the
-/// screen), in the 108x108 canvas of the app icon. The same drawing as the
-/// icon and the native splash.
+/// Geometry of the brand mark (a payment card with contactless waves): the
+/// same drawing as the app icon and the native splash.
+///
+/// The shapes are in the mark's own units; [markOffset] and [markScale]
+/// place them on the 108x108 canvas of the app icon.
 abstract final class BrandLogoPaths {
   /// Size of the canvas.
   static const viewport = 108.0;
 
-  /// Terminal body.
-  static Path body() => Path()
-    ..moveTo(41, 25)
-    ..lineTo(67, 25)
-    ..arcToPoint(const Offset(76, 34),
-        radius: const Radius.elliptical(9, 9), largeArc: false, clockwise: true)
-    ..lineTo(76, 74)
-    ..arcToPoint(const Offset(67, 83),
-        radius: const Radius.elliptical(9, 9), largeArc: false, clockwise: true)
-    ..lineTo(41, 83)
-    ..arcToPoint(const Offset(32, 74),
-        radius: const Radius.elliptical(9, 9), largeArc: false, clockwise: true)
-    ..lineTo(32, 34)
-    ..arcToPoint(const Offset(41, 25),
-        radius: const Radius.elliptical(9, 9), largeArc: false, clockwise: true)
+  /// Mark units to canvas units.
+  static const markScale = 0.6545;
+
+  /// Where the mark's origin is on the canvas.
+  static const markOffset = Offset(18.115, 22.585);
+
+  /// Half the height of the mark, in canvas units, from the canvas centre.
+  static const markHalfHeight = 18.816;
+
+  /// Card, before its tilt.
+  static Path card() => Path()
+    ..moveTo(17, 34)
+    ..lineTo(59, 34)
+    ..arcToPoint(const Offset(66, 41),
+        radius: const Radius.elliptical(7, 7), largeArc: false, clockwise: true)
+    ..lineTo(66, 65)
+    ..arcToPoint(const Offset(59, 72),
+        radius: const Radius.elliptical(7, 7), largeArc: false, clockwise: true)
+    ..lineTo(17, 72)
+    ..arcToPoint(const Offset(10, 65),
+        radius: const Radius.elliptical(7, 7), largeArc: false, clockwise: true)
+    ..lineTo(10, 41)
+    ..arcToPoint(const Offset(17, 34),
+        radius: const Radius.elliptical(7, 7), largeArc: false, clockwise: true)
     ..close();
 
-  /// Screen.
-  static Path screen() => Path()
-    ..moveTo(39.5, 29)
-    ..lineTo(68.5, 29)
-    ..arcToPoint(const Offset(72, 32.5),
-        radius: const Radius.elliptical(3.5, 3.5),
-        largeArc: false,
-        clockwise: true)
-    ..lineTo(72, 50.5)
-    ..arcToPoint(const Offset(68.5, 54),
-        radius: const Radius.elliptical(3.5, 3.5),
-        largeArc: false,
-        clockwise: true)
-    ..lineTo(39.5, 54)
-    ..arcToPoint(const Offset(36, 50.5),
-        radius: const Radius.elliptical(3.5, 3.5),
-        largeArc: false,
-        clockwise: true)
-    ..lineTo(36, 32.5)
-    ..arcToPoint(const Offset(39.5, 29),
-        radius: const Radius.elliptical(3.5, 3.5),
-        largeArc: false,
-        clockwise: true)
+  /// Chip on the card.
+  static Path chip() => Path()
+    ..moveTo(20, 43)
+    ..lineTo(28, 43)
+    ..arcToPoint(const Offset(30, 45),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(30, 50)
+    ..arcToPoint(const Offset(28, 52),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(20, 52)
+    ..arcToPoint(const Offset(18, 50),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(18, 45)
+    ..arcToPoint(const Offset(20, 43),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
     ..close();
 
-  /// Centres of the keys, row by row.
-  static const keys = [
-    Offset(43, 60),
-    Offset(54, 60),
-    Offset(65, 60),
-    Offset(43, 68),
-    Offset(54, 68),
-    Offset(65, 68),
-    Offset(43, 76),
-    Offset(54, 76),
-    Offset(65, 76)
-  ];
-
-  /// Radius of a key.
-  static const keyRadius = 2.6;
-
-  /// Strokes of the text, in glyph units (see [textOffset], [textScale]).
-  static Path text() => Path()
-    ..moveTo(2, -10)
-    ..lineTo(2, 0)
-    ..moveTo(2, -6.5)
-    ..arcToPoint(const Offset(8, -6.5),
-        radius: const Radius.elliptical(3, 3.5),
-        largeArc: false,
-        clockwise: true)
-    ..lineTo(8, 0)
-    ..moveTo(12, -10)
-    ..lineTo(12, 0)
-    ..moveTo(12, -5.5)
-    ..cubicTo(12, -8.5, 14.5, -10, 18, -9.6)
-    ..moveTo(22, -15)
-    ..lineTo(22, 0)
-    ..moveTo(22, -5)
-    ..arcToPoint(const Offset(28, -5),
-        radius: const Radius.elliptical(3, 5), largeArc: true, clockwise: true)
-    ..arcToPoint(const Offset(22, -5),
-        radius: const Radius.elliptical(3, 5), largeArc: true, clockwise: true)
-    ..moveTo(32, -5)
-    ..lineTo(38, -5)
-    ..arcToPoint(const Offset(37.3, -1.8),
-        radius: const Radius.elliptical(3, 5), largeArc: true, clockwise: false)
-    ..moveTo(48, -15)
-    ..lineTo(48, 0)
-    ..moveTo(48, -5)
-    ..arcToPoint(const Offset(42, -5),
-        radius: const Radius.elliptical(3, 5), largeArc: true, clockwise: false)
-    ..arcToPoint(const Offset(48, -5),
-        radius: const Radius.elliptical(3, 5), largeArc: true, clockwise: false)
-    ..moveTo(55, -10)
-    ..lineTo(55, 0)
-    ..moveTo(62, -10)
-    ..lineTo(62, 0)
-    ..moveTo(62, -6.5)
-    ..arcToPoint(const Offset(68, -6.5),
-        radius: const Radius.elliptical(3, 3.5),
-        largeArc: false,
-        clockwise: true)
-    ..lineTo(68, 0);
-
-  /// Dots of the letter i, filled, in glyph units.
-  static Path textDots() => Path()
-    ..moveTo(53.6, -14)
-    ..arcToPoint(const Offset(56.4, -14),
-        radius: const Radius.elliptical(1.4, 1.4),
-        largeArc: true,
-        clockwise: false)
-    ..arcToPoint(const Offset(53.6, -14),
-        radius: const Radius.elliptical(1.4, 1.4),
-        largeArc: true,
-        clockwise: false)
+  /// Stripe on the card.
+  static Path stripe() => Path()
+    ..moveTo(20, 61)
+    ..lineTo(38, 61)
+    ..arcToPoint(const Offset(40, 63),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(40, 63)
+    ..arcToPoint(const Offset(38, 65),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(20, 65)
+    ..arcToPoint(const Offset(18, 63),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
+    ..lineTo(18, 63)
+    ..arcToPoint(const Offset(20, 61),
+        radius: const Radius.elliptical(2, 2), largeArc: false, clockwise: true)
     ..close();
 
-  /// Stroke width of the text, in glyph units.
-  static const textStroke = 2.8;
+  /// Opacity of the stripe, in the chip colour.
+  static const stripeOpacity = 0.55;
 
-  /// Position of the text baseline on the canvas.
-  static const textOffset = Offset(37.900, 44.766);
+  /// Tilt of the card, in degrees, around [cardPivot].
+  static const cardAngle = -12.0;
 
-  /// Glyph units to canvas units.
-  static const textScale = 0.46;
+  /// Centre of the card's tilt.
+  static const cardPivot = Offset(40, 54);
 
-  /// Width of the text in glyph units ('nrbedin': 10 per letter).
-  static const textWidth = 70.0;
+  /// Contactless waves, from the smallest; stroked.
+  static List<Path> waves() => [
+        Path()
+          ..moveTo(72, 36)
+          ..arcToPoint(const Offset(72, 60),
+              radius: const Radius.elliptical(16, 16),
+              largeArc: false,
+              clockwise: true),
+        Path()
+          ..moveTo(80, 29)
+          ..arcToPoint(const Offset(80, 67),
+              radius: const Radius.elliptical(26, 26),
+              largeArc: false,
+              clockwise: true),
+        Path()
+          ..moveTo(88, 22)
+          ..arcToPoint(const Offset(88, 74),
+              radius: const Radius.elliptical(36, 36),
+              largeArc: false,
+              clockwise: true),
+      ];
+
+  /// Stroke width of the waves.
+  static const waveStroke = 5.5;
 }

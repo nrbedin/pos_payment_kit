@@ -118,7 +118,7 @@ class _PaymentFormState extends State<PaymentForm> {
                     const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
-                cursorColor: BrandColors.mint,
+                cursorColor: BrandColors.lime,
                 style: theme.textTheme.displaySmall?.copyWith(color: onHero),
                 decoration: InputDecoration(
                   filled: false,
