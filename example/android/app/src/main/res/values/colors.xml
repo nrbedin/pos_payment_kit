@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand colours (the same as nrbedin.github.io). The Flutter theme uses
-     them too, in lib/app/core/theme/brand_theme.dart. -->
+<!-- Brand colours. The Flutter theme uses them too, in
+     lib/app/core/theme/brand_theme.dart. -->
 <resources>
-    <color name="brand_teal">#1F4E5F</color>
-    <color name="brand_dark">#0E2830</color>
-    <color name="brand_coral">#FF8A65</color>
+    <color name="brand_petrol">#0B4F5C</color>
+    <color name="brand_deep">#062A30</color>
+    <color name="brand_lime">#C6F432</color>
 </resources>

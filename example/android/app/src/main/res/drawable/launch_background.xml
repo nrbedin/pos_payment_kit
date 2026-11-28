@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash before Android 12: the brand logo on the dark brand colour.
+<!-- Splash before Android 12: the brand logo, with no background, on the
+     dark brand colour. The Flutter splash (modules/splash) then animates it.
      Android 12+ uses the splash attributes in values-v31/styles.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/brand_dark" />
+    <item android:drawable="@color/brand_deep" />
     <item android:gravity="center" android:drawable="@drawable/splash_logo" />
 </layer-list>

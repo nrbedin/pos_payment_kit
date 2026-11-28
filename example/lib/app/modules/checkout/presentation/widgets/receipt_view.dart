@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/brand_theme.dart';
 import '../../domain/entities/receipt.dart';
 
 /// Receipt of an approved payment.
@@ -41,41 +42,76 @@ class ReceiptView extends StatelessWidget {
       key: const Key('receipt'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.check_circle, size: 72, color: theme.colorScheme.primary),
-        const SizedBox(height: 8),
-        Text(l10n.receiptApproved,
-            textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-        Text(
-          l10n.money(request.amountInCents),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.displaySmall,
-        ),
-        const SizedBox(height: 4),
-        Text('Café Aurora',
-            textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 24),
         Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              children: [
-                for (final (label, value) in rows)
-                  ListTile(
-                    dense: true,
-                    title: Text(label),
-                    trailing: SelectableText(value,
-                        style: theme.textTheme.bodyMedium),
-                  ),
-              ],
-            ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header: the outcome and the amount.
+              Container(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                decoration:
+                    const BoxDecoration(gradient: BrandColors.heroGradient),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: const BoxDecoration(
+                        color: BrandColors.lime,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.check_rounded,
+                          size: 40, color: BrandColors.deep),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.receiptApproved,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9)),
+                    ),
+                    Text(
+                      l10n.money(request.amountInCents),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Café Aurora',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.75)),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    for (final (label, value) in rows)
+                      ListTile(
+                        dense: true,
+                        title: Text(label,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                        trailing: SelectableText(value,
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w600)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 24),
-        FilledButton(
+        FilledButton.icon(
           key: const Key('new-payment'),
           onPressed: onNewPayment,
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          child: Text(l10n.newPaymentButton),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.newPaymentButton),
         ),
       ],
     );
