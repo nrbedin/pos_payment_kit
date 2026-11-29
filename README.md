@@ -292,6 +292,8 @@ fluxos:
   Aplicar chama `dispose` e `initialize`, e mostra o estado do terminal.
 - **Idioma:** a troca redesenha o app e reinicia o terminal no mesmo idioma,
   então os textos da tela do terminal acompanham a interface.
+- **Tema:** claro, escuro ou igual ao celular, pelo botão de tema no topo
+  da tela de checkout. A escolha fica salva.
 
 ```sh
 make app-run          # com um aparelho ou emulador conectado
@@ -304,7 +306,7 @@ make app-release-apk  # APK de release (assinado com a chave de debug)
 |---|---|---|
 | `test/` | Dart: domínio, mappers, method e event channels (lado nativo simulado), fachada (plataforma fake) | 54 |
 | `android/src/test/` | JUnit 4: regras da sessão (scheduler fake com relógio manual), DTOs, factory, valores mágicos, máscara do PAN, os dois adapters e SDKs fake, chamadas do plugin, idioma do terminal | 80 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), fluxos completos com uma plataforma fake do plugin, nos dois idiomas, splash | 88 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), fluxos completos com uma plataforma fake do plugin, nos dois idiomas, splash, tema | 93 |
 | `example/integration_test/` | Os dois gateways reais de ponta a ponta, num aparelho | — |
 
 ```sh

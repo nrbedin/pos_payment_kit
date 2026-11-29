@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Example app
+
+- Theme button next to the language button: light, dark or the same as
+  the phone (the default). The choice is saved.
+
 ## 0.1.0 - 2026-11-28
 
 First release.

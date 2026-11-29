@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/language/language_menu_button.dart';
+import '../../../../core/theme/theme_menu_button.dart';
 import '../../domain/enums/rejection_reason.dart';
 import '../checkout_texts.dart';
 import '../controller/checkout_controller.dart';
@@ -59,6 +60,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 // Hidden while the terminal runs a payment.
                 if (!controller.store.isProcessing) ...[
                   const LanguageMenuButton(),
+                  const ThemeMenuButton(),
                   IconButton(
                     key: const Key('open-history'),
                     tooltip: l10n.checkoutHistoryTooltip,

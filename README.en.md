@@ -289,6 +289,8 @@ flows:
   calls `dispose` and `initialize`, and shows the terminal state.
 - **Language:** switching it redraws the app and restarts the terminal with
   the same language, so its screen texts match the UI.
+- **Theme:** light, dark or the same as the phone, from the theme button at
+  the top of the checkout screen. The choice is saved.
 
 ```sh
 make app-run          # with a device or emulator connected
@@ -301,7 +303,7 @@ make app-release-apk  # release APK (signed with the debug key)
 |---|---|---|
 | `test/` | Dart: domain, mappers, method and event channels (mocked native side), facade (fake platform) | 54 |
 | `android/src/test/` | JUnit 4: session rules (fake scheduler with a manual clock), DTOs, factory, magic amounts, PAN masking, both adapters and fake SDKs, plugin method calls, terminal language | 80 |
-| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform, both languages, splash | 88 |
+| `example/test/` | App: models, datasources, repositories, controllers (`fake_async`), full flows with a fake plugin platform, both languages, splash, theme | 93 |
 | `example/integration_test/` | Both real gateways end to end, on a device | — |
 
 ```sh

@@ -75,6 +75,11 @@ deep petrol `#062A30` (the splash and dark backgrounds) and mist `#EAF2EE`
   methods as cards with icons, the terminal display on deep petrol with
   lime text, and `SuccessColors` (a
   `ThemeExtension`) for approved. Errors keep Material's red.
+- **Theme button** (next to the language button): "Same as the phone" (the
+  default), "Light" or "Dark". The `ThemeController` (in `core/theme/`)
+  saves the choice in shared_preferences (`AppThemeStorage`), and
+  `AppWidget` passes the `themeMode` to `MaterialApp`, which switches the
+  theme at once. The button's icon shows the mode in use.
 
 ## Structure
 
@@ -90,11 +95,13 @@ lib/app/
                          switches it (dispose + initialize);
                          TerminalSettingsStorage, AppLanguageStorage and
                          TransactionsLocalDatasource: shared_preferences
-    domain/              TerminalSettings, Gateway, PaymentMethod, AppLanguage
+    domain/              TerminalSettings, Gateway, PaymentMethod, AppLanguage,
+                         AppThemeMode
     formatters/          money and dates (separators of each language)
     l10n/                context.l10n, shared texts and formats
     language/            language store, controller and menu button
-    theme/               brand colours and the light and dark themes
+    theme/               brand colours, light and dark themes, theme
+                         store, controller and button
   modules/checkout/      route "/"
     checkout_module.dart imports CoreModule, binds, routes
     checkout_binds.dart  void checkoutBinds(Injector i)

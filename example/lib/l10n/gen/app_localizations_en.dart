@@ -13,6 +13,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTooltip => 'Language';
 
   @override
+  String get themeTooltip => 'Theme';
+
+  @override
+  String get themeSystem => 'Same as the phone';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get methodCredit => 'Credit';
 
   @override

@@ -107,6 +107,30 @@ abstract class AppLocalizations {
   /// **'Idioma'**
   String get languageTooltip;
 
+  /// No description provided for @themeTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get themeTooltip;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Igual ao celular'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get themeDark;
+
   /// No description provided for @methodCredit.
   ///
   /// In pt, this message translates to:

@@ -2,11 +2,14 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:pos_payment_kit/pos_payment_kit.dart';
 
 import 'data/app_language_storage.dart';
+import 'data/app_theme_storage.dart';
 import 'data/terminal_datasource.dart';
 import 'data/terminal_settings_storage.dart';
 import 'data/transactions_local_datasource.dart';
 import 'language/language_controller.dart';
 import 'language/language_store.dart';
+import 'theme/theme_controller.dart';
+import 'theme/theme_store.dart';
 
 /// Dependencies shared by every feature module.
 ///
@@ -31,5 +34,8 @@ class CoreModule extends Module {
         TransactionsLocalDatasource.new);
     i.addSingleton<LanguageStore>(LanguageStore.new);
     i.addSingleton<LanguageController>(LanguageController.new);
+    i.addSingleton<AppThemeStorage>(AppThemeStorage.new);
+    i.addSingleton<ThemeStore>(ThemeStore.new);
+    i.addSingleton<ThemeController>(ThemeController.new);
   }
 }
