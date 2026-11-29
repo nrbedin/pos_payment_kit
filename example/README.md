@@ -77,6 +77,11 @@ sobre fundo escuro).
   com texto lima, e o
   `SuccessColors` (uma `ThemeExtension`) para aprovado. Os erros continuam
   no vermelho do Material.
+- **Botão de tema** (ao lado do botão de idioma): "Igual ao celular" (o
+  padrão), "Claro" ou "Escuro". O `ThemeController` (em `core/theme/`) salva
+  a escolha no shared_preferences (`AppThemeStorage`), e o `AppWidget`
+  passa o `themeMode` ao `MaterialApp`, que troca o tema na hora. O ícone
+  do botão mostra o modo em uso.
 
 ## Estrutura
 
@@ -92,11 +97,13 @@ lib/app/
                          troca (dispose + initialize);
                          TerminalSettingsStorage, AppLanguageStorage e
                          TransactionsLocalDatasource: shared_preferences
-    domain/              TerminalSettings, Gateway, PaymentMethod, AppLanguage
+    domain/              TerminalSettings, Gateway, PaymentMethod, AppLanguage,
+                         AppThemeMode
     formatters/          valores e datas (pontuação de cada idioma)
     l10n/                context.l10n, textos e formatos compartilhados
     language/            store, controller e botão de idioma
-    theme/               cores da marca e temas claro e escuro
+    theme/               cores da marca, temas claro e escuro, store,
+                         controller e botão de tema
   modules/checkout/      rota "/"
     checkout_module.dart importa o CoreModule, binds, rotas
     checkout_binds.dart  void checkoutBinds(Injector i)

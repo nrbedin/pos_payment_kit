@@ -292,6 +292,8 @@ fluxos:
   Aplicar chama `dispose` e `initialize`, e mostra o estado do terminal.
 - **Idioma:** a troca redesenha o app e reinicia o terminal no mesmo idioma,
   então os textos da tela do terminal acompanham a interface.
+- **Tema:** claro, escuro ou igual ao celular, pelo botão de tema no topo
+  da tela de checkout. A escolha fica salva.
 
 ```sh
 make app-run          # com um aparelho ou emulador conectado

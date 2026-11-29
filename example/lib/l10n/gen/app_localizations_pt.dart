@@ -13,6 +13,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageTooltip => 'Idioma';
 
   @override
+  String get themeTooltip => 'Tema';
+
+  @override
+  String get themeSystem => 'Igual ao celular';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
   String get methodCredit => 'Crédito';
 
   @override

@@ -5,6 +5,11 @@
 
   "languageTooltip": "Language",
 
+  "themeTooltip": "Theme",
+  "themeSystem": "Same as the phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
   "methodCredit": "Credit",
   "methodDebit": "Debit",
   "methodVoucher": "Meal voucher",

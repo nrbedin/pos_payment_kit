@@ -5,6 +5,11 @@
 
   "languageTooltip": "Idioma",
 
+  "themeTooltip": "Tema",
+  "themeSystem": "Igual ao celular",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
+
   "methodCredit": "Crédito",
   "methodDebit": "Débito",
   "methodVoucher": "Vale-refeição",
