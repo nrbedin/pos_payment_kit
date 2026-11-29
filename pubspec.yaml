@@ -1,6 +1,6 @@
 name: pos_payment_kit
 description: "One payment API for Android POS terminals, with swappable native gateway adapters."
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/nrbedin/pos_payment_kit
 
 environment:
